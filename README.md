@@ -7,43 +7,62 @@ flavors, what you pick, and what changes on day one — without turning any comp
 into a lecture. The [Arch Wiki](https://wiki.archlinux.org/) has all the information. Nobody has the
 intuition. This page is the intuition.
 
-## The core metaphor (scroll order)
+## The idea: one world, one kernel
 
-1. **Two founders.** Richard Stallman announces the GNU Project (1983): he builds every tool an
-   operating system needs except one — the kernel. Linus Torvalds, a student in Finland (1991),
-   writes the missing kernel: *"just a hobby, won't be big and professional like gnu."*
-   → Visual: **a kernel of corn** (Linux) **and a shaker of popcorn seasoning** (GNU utilities).
-2. **Into the PC.** The kernel + the GNU tools combine — that's a complete operating system.
-   → Visual: corn and seasoning pour into a pixel PC; the screen boots.
-3. **It grows.** One kernel + one toolset, watered by decades of volunteers, grows into a tree.
-   → Visual: the seed inside the PC sprouts and grows; each **branch is a distro family**
-   (Debian → Ubuntu → Mint, Red Hat → Fedora, Arch, SUSE, …).
-4. **Pick your fruit.** The distro is the tree; the **desktop** is the basket you catch the fruit in.
-   → Visual: fruit falls from the tree into **baskets = desktop environments**
-   (GNOME, KDE Plasma, Cinnamon, Xfce).
-5. **"Where's my C drive?"** The one screen that panics every Windows switcher on day one: the
-   file system. A side-by-side map of `C:\Users\you` vs `/home/you` fixes it in 30 seconds.
-6. **"But my apps and games?"** Software Center instead of downloading `.exe` files; Steam +
-   Proton runs ~106k of Steam's ~118k games. Honest caveat: some anti-cheat games don't work.
-7. **Nothing happens until you say so.** Try it from a USB stick without installing anything.
+The page is a single tall pixel-art world. Scrolling moves a camera through it, and one kernel of corn
+travels the whole way.
+
+1. **Windows is the middle layer.** Hardware, operating system and apps as three slabs. The Windows slab
+   slides out and a corn-yellow Linux slab slides in.
+2. **Two rooms in the night sky.** Stallman (1983) fills a shaker of GNU seasoning. Torvalds (1991) makes
+   the kernel. Both fall out of the sky and the seasoning lands on the kernel (1992).
+3. **Planted in a PC.** The kernel drops into an open case on a hill and the computer boots.
+4. **The tree.** It grows out of the case. Trunk height is to scale with lines of kernel code, 1991 to 2025.
+   Then the foliage takes on its family colours: Debian, Red Hat, SUSE, Arch. Slackware, Gentoo and NixOS are
+   separate shoots because they belong to no family. Buttons grow CachyOS, Bazzite and others from their real
+   parent. Families never touch each other's leaves, because overlap reads as descent.
+5. **The baskets.** Fruit falls into Cinnamon, KDE, GNOME and Xfce. Choosing one shows a real screenshot.
+6. **The roots.** "Where's my C: drive?" The Linux file system is also a tree with a root, so it is drawn as
+   the roots of this one. Choose what you are looking for and its burrow lights up.
+7. **The popcorn bowl.** 100 kernels stand for 100 Windows games: about 90 pop, about 10 do not.
+8. **Where do my apps come from?** Two road maps side by side (`winmap`, `mintmap`). Windows has the Microsoft Store and .exe
+   files from websites. Mint has two warehouses, its own and Flathub, behind one shop, the Software Manager, and a smaller
+   road for .deb files. There is no list of apps by source: it is too nuanced and changes too often. A third picture (`depots`) shows that each distro has its own warehouse and package manager while
+   Flathub serves them all. Later, "Fill your basket" shows one shop with the same milk on both shelves: the Software
+   Manager has Flathub built in, and offers a menu when an app comes from both.
+9. **You already know most of this.** Windows names next to Mint names. Then try it, your first evening and three surprises: USB stick, then Timeshift, updates, drivers and apps,
+   then repositories, root and capital letters. Each has a small looping picture.
+10. **A pretend terminal, common questions, and where to get help.** You tidy a messy Downloads folder. A file
+   window beside the terminal shows each command happening, with its meaning and the Windows way to do the same
+   job (`disk` and `CMD` in `world.js`, `#tells` in `index.html`). After the questions, "Linux has free cousins" shows BSD, Linux and
+   Hurd as three plots of one garden: BSD on a real Unix root, the other two linked only by a dotted line of ideas.
+
+11. **Backups in red.** The red panel sits above the install steps. The Mac guide sorts Macs by chip, because that decides
+   whether Linux runs at all. "Words you may overhear" shows start-up as a relay from GRUB to the desktop (`RELAY` in `world.js`).
+12. **Teaser: your own corner of the web.** Two pictures side by side: houses tied to one tower, and the same houses tied to
+   each other by a spider web (`web()` in `world.js`). Then the self-hosting buzzwords, one plain sentence each. It ends the story because it is for later.
+
+13. **Why open source matters** comes after the reader has Linux. It opens with the printer from the 1983 scene. Source code
+   is a recipe. Six real cases (`.woes`) show closed software spying, breaking or being dropped, then Ruffle as the open
+   rescue. CrowdStrike is left out: open code would not clearly have helped. Four tiles split price from freedom.
+14. **Swap your apps, one at a time** (`#kinds`). Apps you install are simple swaps. Services you sign in to need a server,
+   which leads into self-hosting.
+15. **Side trips**: the Mac guide, "Words you may overhear" and the cousins are popups (`dialog.side`), so they don't break the
+   story. Any link to one opens it. Without JavaScript they sit at the end of the page.
+
+**Page order**, one line of thought: what Linux is, its story, choosing a version and desktop, worries (C: drive, games, apps,
+names, surprises, terminal, questions), try it, get help, why open source, swap your apps, self-hosting, side trips.
 
 ## Ideas backlog (add later, keep simple)
 
-- **Layer cake diagram**: hardware → kernel → GNU tools → desktop → *you*. One figure, kills the
-  "what even is an OS" confusion before the story starts.
 - **"Everything is a file"** one-liner moment for the file-system section.
 - **No registry**: one line + one pixel icon vs. a tangled ball of yarn.
-- **Live USB demo moment**: pixel USB stick that "boots" the desktop without touching the PC.
-- **Real screenshots** (planned): Windows 11 desktop → GNOME 51 → KDE Plasma 6 → Cinnamon
-  (Linux Mint). Place as `assets/*.png`. Use Wikimedia Commons files (check licenses) or take your own.
-- **Terminal de-mystification**: type `ls`, see your files. One tiny interactive moment.
 - **"You can't break it by clicking"**: reassurance section, myth-busting format.
 - **Mini quiz**: "which distro suits you?" at the end (Mint for switchers, Fedora for current
   software, …). Only if it stays 3 questions.
 
-Deliberately left out (too deep for this page): package managers by name, init systems, window
-managers vs desktop environments, Wayland/X11, rolling vs fixed releases (maybe one line on the Arch
-branch), licenses/GPL (one line in the footnotes only).
+Deliberately left out (too deep for this page): window managers vs desktop environments, Distrobox, stable vs
+bleeding edge. Package managers, systemd and Wayland appear only in the optional section.
 
 ## Verified facts used (Dec 2026)
 
@@ -53,28 +72,83 @@ branch), licenses/GPL (one line in the footnotes only).
   in 1992; Linux 1.0 in 1994. ([LWN](https://lwn.net/Articles/698042/))
 - Distro families today: Ubuntu is Debian-based; Mint is Ubuntu-based; Fedora descends from Red Hat
   (1994); Arch (2002) is its own family. ([distro.watch](https://distro.watch/))
-- Desktop environments: GNOME (Ubuntu, Fedora), KDE Plasma (most common default across distros),
-  Cinnamon (built by the Mint team, closest to the Windows panel+menu), Xfce (light, old PCs).
-- Gaming: Proton makes roughly **106,000 of Steam's ~118,000 games** playable on Linux
-  ([ProtonDB via VoxBooster](https://voxbooster.com/blog/linux-gaming-statistics-2026)); Steam's
-  Nov 2026 survey puts Linux at **4.19%** of gamers, after a record 5.33% in Mar 2026
-  ([Phoronix](https://www.phoronix.com/news/Steam-Survey-November-2026)). Main failures: anti-cheat
-  online games (Call of Duty, Apex Legends, PUBG).
-- File system: no `C:` — one tree rooted at `/`; your files in `/home/you`; Windows drives appear
-  under `/run/media/...`; apps come from the Software Center, not `C:\Program Files`.
+- Lineage: Ubuntu from Debian; Mint, Pop!_OS and Zorin OS from Ubuntu; Kali from Debian; Fedora from Red Hat
+  Linux; Bazzite from Fedora; SteamOS 3, CachyOS and Manjaro from Arch. Slackware began in 1993 from SLS, which
+  is long gone. The first SUSE releases were based on Slackware, but SUSE has been its own family since the 1990s.
+- Kernel size: 10,239 lines (0.01, 1991), 176,250 (1.0, 1994), about 5.2 million (2.6.0, 2003), 15 million
+  (2011), 27.8 million (2020), 40 million (6.14, 2025). Counts include comments and blank lines.
+  ([Tom's Hardware](https://www.tomshardware.com/software/linux/linux-kernel-source-expands-beyond-40-million-lines-it-has-doubled-in-size-in-a-decade),
+  [The Register](https://www.theregister.co.uk/2020/01/06/linux_2020_kernel_systemd_code/))
+- Gaming: about 90% of Windows games at least *launch* on Linux (ProtonDB reports, Oct 2025). Launching is
+  not the same as playing well, so the page says "start".
+  ([Tom's Hardware](https://www.tomshardware.com/software/linux/nearly-90-percent-of-windows-games-now-run-on-linux-latest-data-shows-as-windows-10-dies-gaming-on-linux-is-more-viable-than-ever))
+- File system: no `C:`, one tree rooted at `/`; your files in `/home/you`; USB drives under `/media/you` on
+  Mint and Ubuntu, `/run/media/you` on Fedora and Arch.
+
+- Desktops: the four main ones are tabs. "Other" opens a wall of the 20 others on the
+  [Arch Wiki list](https://wiki.archlinux.org/title/Desktop_environment). Data and credits are in `#wall` in
+  `index.html`, pictures are in `assets/desktops/`. Fifteen come from Wikimedia Commons under free licences. The
+  Cutefish, SonicDE, Orbitiny, PaperDE and theDesk ones come from the projects' own sites, which state no licence
+  for the pictures.
+- GNU and Linux: GNU was announced on 27 Sep 1983 and work began in Jan 1984. Linus had bash and gcc running on his
+  kernel when he announced it (25 Aug 1991). The GPL applied from 1 Feb 1992 (v0.12 release notes); his first
+  license banned charging money. Android uses the Linux kernel without GNU tools. Ubuntu 25.10 and 26.04 replaced
+  GNU coreutils with a Rust rewrite, so the page says "many distros" use GNU's.
+- Cousins: BSD descends from Unix code. FreeBSD code is in the PlayStation 3, 4 and 5 and in Apple's Darwin (macOS,
+  iOS). GNU began the Hurd in 1990; Debian GNU/Hurd exists but has never been an official Debian release.
+- Macs (29 Dec 2026): macOS's XNU kernel combines Mach and BSD code. Fedora Asahi Remix supports M1 and M2, has initial
+  M3 support, and does not support M4 or newer. It installs from macOS. T2 Macs (most Intel models from 2018 to 2020) need
+  the [t2linux](https://wiki.t2linux.org/state/) kernel. Check [Asahi](https://asahilinux.org/fedora/) again before editing.
+- Apple and BSD: [FreeBSD Foundation](https://freebsdfoundation.org/news-and-events/latest-news/apples-open-source-roots-the-bsd-heritage-behind-macos-and-ios/).
+  macOS is not a FreeBSD descendant. NeXTSTEP (Mach plus BSD) is older, and Apple added some FreeBSD parts later.
+- Closed software cases: Avast ([FTC 2024](https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-finalizes-order-avast-banning-it-selling-or-licensing-web-browsing-data-advertising-requiring-it)),
+  Vizio (FTC 2017, 11 million TVs, a settlement), LG (owner's network log in 2013, Texas agreement in May 2026), SafeDisc and SecuROM discs on Windows 10 (PCWorld), The Crew (servers off
+  31 March 2024, revived by fans on 15 September 2025), Flash (ended 31 December 2020, blocked from 12 January 2021), Club Penguin (closed 30 March 2017).
+- The printer story: Stallman's own account in [The GNU Project](https://www.gnu.org/gnu/thegnuproject.html). Sources disagree
+  on the printer model and give 1978 or 1980, so the page says "around 1980".
+- Who pays: LWN counted 249 employers behind Linux 7.2 ([August 2026](https://lwn.net/Articles/1088776/)), led by Intel, Google and
+  Red Hat, with Microsoft at 1.2% of changes.
+- Kernel 2.6.0 (December 2003) had 5,929,913 lines. Epic's launcher and Fortnite have been in Linux beta since late 2026.
+- The Software Manager has Flathub built in and hides unverified Flathub apps by default (its source code, December 2026).
+- Free and libre: [gnu.org](https://www.gnu.org/philosophy/free-sw.html). The GPL's sharing rule applies only when you pass
+  a changed version on, and it allows charging money ([text](https://www.gnu.org/licenses/gpl-3.0.txt), section 4).
+- The optional section and the gaming-distro answer draw on [wfh's guide on Lemmy](https://lemmy.world/post/17833151)
+  (July 2024), reworded. Its NVIDIA and X11 advice is out of date and its list of distros to avoid is opinion, so both
+  are left out.
+- Apps: readiness by type of work, and most app facts, come from
+  [Year of the Linux Desktop](https://yearofthelinuxdesktop.net/) (Dec 2026). The list is `#allapps` in `index.html`.
+- [Flathub](https://flathub.org/en/statistics) had 3,878 desktop apps on 29 Dec 2026. Mint's Software Manager
+  [hides unverified ones](https://www.omgubuntu.co.uk/2024/06/linux-mint-will-hide-unverified-flatpaks) by
+  default, and Spotify, Zoom, Slack, Steam, VLC and Chrome were unverified on that day.
+- From the [Arch Wiki](https://wiki.archlinux.org/title/General_recommendations): root and users,
+  repositories, rolling release, disk encryption and dual-boot traps. Left out as too deep: boot loaders,
+  systemd, mirrors, window managers, the AUR.
 
 ## How this page is built
 
-- `index.html` — the whole site. No build step, no dependencies (pixel fonts from Google Fonts).
-- Scroll-driven scenes on `<canvas>`: logical 320×200, integer-scaled with
-  `image-rendering: pixelated`, one shared palette — the same laws a pixelcore frame obeys.
-- **Pixelcore plan**: rebuild each scene (kernel + seasoning, booting PC, the tree, the baskets) as
-  pixelcore stills/loops, export with `shot.mjs` / `record.mjs` at exact pixel scale, and drop the
-  images into the same scroll slots. The HTML scroll machinery stays; only the art gets richer.
+- `index.html`: the words, layout and labels. `world.js`: all the art. `assets/`: desktop screenshots.
+  No build step and no dependencies. Fonts are in `fonts/` with their licenses (SIL Open Font License). The page
+  loads nothing from other sites. Outside links are only links.
+- All words live in `index.html`, and `world.js` reads the desktops, distro notes and command meanings
+  from there. Edit them once.
+- Without JavaScript, the `html:not(.js)` rules lay out every scene as a still picture from `assets/still/` and show
+  every hidden answer. Those pictures are screenshots of the canvas, so take new ones if a scene changes much.
+  Anything that needs the script has the class `live`.
+- Accessibility: each scene has a text description (`.sr`), the button in the menu pauses all motion, and focus is a
+  dark line plus a yellow line so that it shows on every background.
+- Every drawing is computed on a low-resolution `<canvas>` and shown at a whole-number scale. There are no
+  sprite sheets.
+- `u` in `world.js` is the step the reader is on (3.5 is halfway from step 3 to step 4). Each scene is a
+  function of `u`. `SCENE` lists where the camera looks at each step.
+- Phones: upright, the card sits under the picture. On its side, the card sits beside it. The same media query is in
+  `index.html` and in `upright` in `world.js`, so change both. The menu is a native popover and works without script.
+  On touch screens "Try it" offers to send the page to a PC, because nobody can make a USB stick on a phone.
+- Sprites are painted when first drawn or while the browser is idle (`make`, `ready`). Draw them with `put`.
+- `assets/share.jpg` is the preview picture for links. Its address and the canonical one in `<head>` point at GitHub
+  Pages. Change both if the site moves.
+- With reduced motion turned on, or motion paused, scenes switch step by step and nothing moves by itself.
 
 ## TODO
 
-- [ ] Real screenshots: Windows 11 desktop, GNOME, KDE Plasma, Cinnamon (license-safe sources).
-- [ ] Pixelcore-rendered versions of the four canvas scenes.
-- [ ] Proofread tone: friendly, zero jargon, no scolding.
-- [ ] Mobile pass (sticky scenes + label positions).
+- [ ] A real Windows 11 screenshot. The hero uses a drawn stand-in because Windows is not freely licensed.
+- [ ] Test on real phones.
