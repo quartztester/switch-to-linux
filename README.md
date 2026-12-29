@@ -75,7 +75,7 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
 - Lineage: Ubuntu from Debian; Mint, Pop!_OS and Zorin OS from Ubuntu; Kali from Debian; Fedora from Red Hat
   Linux; Bazzite from Fedora; SteamOS 3, CachyOS and Manjaro from Arch. Slackware began in 1993 from SLS, which
   is long gone. The first SUSE releases were based on Slackware, but SUSE has been its own family since the 1990s.
-- Kernel size: 10,239 lines (0.01, 1991), 176,250 (1.0, 1994), about 5.2 million (2.6.0, 2003), 15 million
+- Kernel size: 10,239 lines (0.01, 1991), 176,250 (1.0, 1994), 5.9 million (2.6.0, 2003), 15 million
   (2011), 27.8 million (2020), 40 million (6.14, 2025). Counts include comments and blank lines.
   ([Tom's Hardware](https://www.tomshardware.com/software/linux/linux-kernel-source-expands-beyond-40-million-lines-it-has-doubled-in-size-in-a-decade),
   [The Register](https://www.theregister.co.uk/2020/01/06/linux_2020_kernel_systemd_code/))
@@ -108,18 +108,18 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   on the printer model and give 1978 or 1980, so the page says "around 1980".
 - Who pays: LWN counted 249 employers behind Linux 7.2 ([August 2026](https://lwn.net/Articles/1088776/)), led by Intel, Google and
   Red Hat, with Microsoft at 1.2% of changes.
-- Kernel 2.6.0 (December 2003) had 5,929,913 lines. Epic's launcher and Fortnite have been in Linux beta since late 2026.
+- Epic's launcher and Fortnite have been in Linux beta since late 2026.
 - The Software Manager has Flathub built in and hides unverified Flathub apps by default (its source code, December 2026).
 - Free and libre: [gnu.org](https://www.gnu.org/philosophy/free-sw.html). The GPL's sharing rule applies only when you pass
   a changed version on, and it allows charging money ([text](https://www.gnu.org/licenses/gpl-3.0.txt), section 4).
 - The optional section and the gaming-distro answer draw on [wfh's guide on Lemmy](https://lemmy.world/post/17833151)
   (July 2024), reworded. Its NVIDIA and X11 advice is out of date and its list of distros to avoid is opinion, so both
   are left out.
-- Apps: readiness by type of work, and most app facts, come from
-  [Year of the Linux Desktop](https://yearofthelinuxdesktop.net/) (Dec 2026). The list is `#allapps` in `index.html`.
+- Apps: readiness by type of work comes from
+  [Year of the Linux Desktop](https://yearofthelinuxdesktop.net/) (Dec 2026).
 - [Flathub](https://flathub.org/en/statistics) had 3,878 desktop apps on 29 Dec 2026. Mint's Software Manager
   [hides unverified ones](https://www.omgubuntu.co.uk/2024/06/linux-mint-will-hide-unverified-flatpaks) by
-  default, and Spotify, Zoom, Slack, Steam, VLC and Chrome were unverified on that day.
+  default, and Zoom, Slack and Chrome were unverified on that day.
 - From the [Arch Wiki](https://wiki.archlinux.org/title/General_recommendations): root and users,
   repositories, rolling release, disk encryption and dual-boot traps. Left out as too deep: boot loaders,
   systemd, mirrors, window managers, the AUR.

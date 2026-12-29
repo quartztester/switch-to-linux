@@ -1,0 +1,106 @@
+# Guide for agents
+
+A one-page, pixel-art introduction to Linux for Windows users who know nothing about operating systems.
+Live at https://quartztester.github.io/switch-to-linux/.
+
+Read [README.md](README.md) first. It explains each scene, lists the checked facts with their sources, and records what was
+left out and why. This file only covers how to work here.
+
+## Run it
+
+```sh
+python -m http.server 8124 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:8124/. There is no build step, no dependency and no package manager. Keep it that way.
+
+**Pushing to `main` publishes the site.** GitHub Pages serves `main` from the root folder. Work on a branch, and push only when
+the owner asks.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `index.html` | Every word, the layout and all CSS |
+| `world.js` | All the art and interaction, drawn in code on `<canvas>` |
+| `assets/still/` | The pictures shown when JavaScript is off |
+| `assets/desktops/`, `assets/*.webp` | Desktop screenshots, credited in `index.html` |
+| `assets/share.jpg` | Preview picture for shared links |
+| `fonts/` | Local fonts and their licenses |
+
+## Decisions the owner has made
+
+- **Assume no knowledge.** Explain every term the first time, in plain words, with a Windows comparison where one helps.
+- **Keep one flowing story:** what Linux is, its history, worries, trying it, why open source matters, swapping apps,
+  self-hosting. Put side topics in a popup (`dialog.side`), not in the middle.
+- **Mac stays in its popup.** Outside it, only short pointers.
+- **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
+- **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
+- **Backups are red and prominent.** So are the "not open" tiles, because they must read as negative.
+- **Load nothing from other sites.** Fonts, scripts and pictures are local. Outside links are fine.
+- **It must work without JavaScript, by keyboard and on a phone.**
+
+## Writing
+
+- Use short sentences and everyday words. Be friendly, and never mock Windows users.
+- Check every fact against a primary source before you write it, then add it to "Verified facts" in the README with the date.
+- Facts that go out of date fastest: Linux Mint's version, Mac chip support, game anti-cheat, Epic and Fortnite on Linux,
+  the number of apps on Flathub, and the kernel's size.
+- Do not copy text or pictures without a license that allows it. Credit pictures in `index.html`.
+
+## Traps in the code
+
+- `world.js` is one classic script, so all top-level names share one scope. Search for a name before you add it.
+- Story steps are counted by position. `SCENE` in `world.js` and `data-at` on labels use those numbers. Adding a `.step` in
+  the middle shifts everything after it.
+- Pictures are functions in `PICS`, drawn by `<canvas data-pic="name">`. Small icons are in `SIGN`, used by `data-sign`.
+- Each `data-pic` canvas has a `<noscript>` image beside it with the same description. Change both descriptions together.
+- The pixel font has capitals, digits and a few symbols. It has no apostrophe. Characters it lacks are skipped silently.
+- `calm.matches` is true when motion is reduced or paused. Every animation needs a still state that makes sense on its own.
+- `snap()` sizes canvases to whole pixels. Sections that size their own canvases are listed in its skip rule.
+- The phone layout query is in `index.html` and in `upright` in `world.js`. Change both.
+- Anything that needs the script has the class `live`.
+
+### When you change a drawing
+
+Save a new still, or readers without JavaScript see the old one. Turn on reduced motion, scroll to the picture, and run this in
+the browser console:
+
+```js
+document.querySelector('canvas[data-pic="mintmap"]').toDataURL()
+```
+
+Save the result as lossless WebP at the same size in `assets/still/`. The `step-N.webp` files are screenshots of the story scenes
+with the card, menu and labels' animation out of the way. If the opening scene changes, make a new `assets/share.jpg` (1200 x 630) too.
+
+## Before you say it is done
+
+There is no test suite in this repository. Check these in a real browser:
+
+- [ ] `node --check world.js` passes and the console shows no errors.
+- [ ] Nothing scrolls sideways at 320, 390, 768, 1366 and 1920 pixels wide, or on a phone turned sideways.
+- [ ] Tab reaches every control, focus is visible, and Escape closes the popups.
+- [ ] axe reports no violations, including with each popup open. Wait for colour fades to finish first.
+- [ ] With JavaScript off, every section still shows its words and pictures.
+- [ ] With reduced motion on, nothing moves by itself.
+- [ ] The network panel shows no requests to other sites, and no link inside the page is dead.
+- [ ] Lighthouse for phones: 90 or more for speed, 100 for the rest. Take the middle of several runs, because speed varies.
+- [ ] You looked at screenshots at desktop and phone size. Passing checks do not prove that a picture reads well.
+
+Some sites, such as DistroWatch, gnu.org and the FTC, refuse automated requests. A 403 from them does not prove that a link is broken.
+Ask a person to click it.
+
+## Useful skills
+
+All optional. Read a skill before you install it, because it can tell an agent to run commands. Install into your home folder
+(`--global`) where you can. If a skill installs into the project, do not commit its files.
+
+| Skill | Use it for | Install |
+|---|---|---|
+| [playwright-cli](https://github.com/microsoft/playwright-cli) | Screenshots and every browser check above. Start with this one | `npm install -g @playwright/cli@latest`, then `playwright-cli install --skills --global` |
+| [web-quality-skills](https://github.com/addyosmani/web-quality-skills) | Accessibility, speed and SEO audits | `npx skills add addyosmani/web-quality-skills --global` |
+| [impeccable](https://github.com/pbakaus/impeccable) | Phone layout, clearer wording and visual polish | `npx impeccable install` (asks questions, and installs into the project) |
+| [humanizer](https://github.com/blader/humanizer) | Removing stiff, machine-like phrasing | `npx skills add blader/humanizer --global` |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Keeping changes small in a project with no dependencies | In Claude Code: `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
+
+If a design skill disagrees with this file, this file wins. The pixel art, the two fonts and the colours are deliberate.
