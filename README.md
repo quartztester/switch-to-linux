@@ -176,3 +176,13 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
 
 - [ ] A real Windows 11 screenshot. The hero uses a drawn stand-in because Windows is not freely licensed.
 - [ ] Test on real phones.
+
+## License
+
+Copyright (C) 2026 quartztester
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
