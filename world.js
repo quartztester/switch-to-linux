@@ -459,16 +459,31 @@ const DEPOT = (x, y, w, name, c) => { R(x, y + 12, w, 32, mix(c, '#000000', .25)
   ROAD = (pts, on, c = '#f6c64d') => pts.slice(1).forEach(([x, y], i) => { const [a, b] = pts[i], n = Math.max(Math.abs(x - a), Math.abs(y - b)); R(Math.min(a, x) - 3, Math.min(b, y) - 3, Math.abs(x - a) + 7, Math.abs(y - b) + 7, on ? mix(c, '#000000', .45) : '#4a3a3a'); for (let k = 2; k < n; k += 6) R(lerp(a, x, k / n), lerp(b, y, k / n), 2, 2, on ? c : '#76625e'); }),
   ALONG = (pts, p) => { const L = pts.slice(1).map(([x, y], i) => Math.abs(x - pts[i][0]) + Math.abs(y - pts[i][1])); let d = p * L.reduce((a, b) => a + b); for (let i = 0; i < L.length; i++) { if (d <= L[i]) return [lerp(pts[i][0], pts[i + 1][0], d / L[i]), lerp(pts[i][1], pts[i + 1][1], d / L[i])]; d -= L[i]; } return pts.at(-1); },
   PARCEL = (pts, p, c) => { if (p <= 0 || p >= 1) return; const [x, y] = ALONG(pts, p); box(x - 6, y - 6, 13, 12, c); R(x - 1, y - 6, 2, 12, '#ffffff'); };
-const WINROADS = [[[46, 52], [46, 88], [100, 88], [100, 118]], [[154, 52], [154, 88], [100, 88], [100, 118]]], MINTROADS = { mint: [[32, 52], [32, 72], [66, 72], [66, 128], [84, 128]], flat: [[98, 52], [98, 72], [66, 72], [66, 128], [84, 128]], site: [[168, 52], [168, 138], [136, 138]] };
+const WINROADS = [[[46, 52], [46, 88], [100, 88], [100, 118]], [[154, 52], [154, 88], [100, 88], [100, 118]]];
+// the fused app map: one camera over one world of 240x170; the buttons steer it
+const MAPVIEWS = { mint: [56, 61, 1.5], fedora: [132, 61, 1.5], arch: [208, 61, 1.5], flathub: [132, 120, 1.5], all: [120, 85, 1] };
+let mapSel = 'all', mapUser = false, mapT0 = null; const cam = { x: 120, y: 85, s: 1 };
+const mapView = v => { const [x, y, s] = MAPVIEWS[v], hx = 120 / s, hy = 85 / s; return { x: Math.min(240 - hx, Math.max(hx, x)), y: Math.min(170 - hy, Math.max(hy, y)), s }; };
 Object.assign(PICS, {
   winmap(t) { const k = calm.matches ? 1 : Math.floor(t / 3) % 2, p = calm.matches ? 1 : ramp01(t % 3 / 3, .05, .75), r = WINROADS[k]; WINROADS.forEach(a => ROAD(a, calm.matches)); if (!calm.matches) ROAD(r, true, k ? '#f0605a' : '#76c8e8'); DEPOT(8, 6, 76, 'MICROSOFT STORE', '#3a9cd0'); [[112, 6], [142, 14], [170, 4]].forEach(([x, y], i) => { box(x, y, 28, 36, '#f7fbfa'); R(x, y, 28, 7, '#98a8b8'); R(x + 2, y + 2, 2, 2, '#f0605a'); R(x + 4, y + 11, 20, 2, '#ccd6de'); R(x + 4, y + 15, 14, 2, '#ccd6de'); R(x + 4, y + 22, 20, 9, C5[(i * 2) % 5]); text('.EXE', x + 7, y + 24, '#0f1d33'); });
     PARCEL(r, p, k ? '#f0605a' : '#76c8e8'); monitor(70, 118, 60, 38, METAL, (x, y, w, h) => { put(WALL, x - 26, y - 12); R(x, y + h - 6, w, 6, '#dcebf5'); [0, 3].forEach(a => [0, 3].forEach(b => R(x + 27 + a, y + h - 6 + b, 2, 2, '#1668c4'))); if (p >= 1) { box(x + 24, y + 10, 13, 12, k ? '#f0605a' : '#76c8e8'); R(x + 29, y + 10, 2, 12, '#ffffff'); } }); },
-  mintmap(t) { const now = ['mint', 'flat', 'site'][calm.matches ? 0 : Math.floor(t / 3) % 3], r = MINTROADS[now], C = { mint: '#93cc52', flat: '#76c8e8', site: '#f6c64d' }, c = C[now], p = calm.matches ? 1 : ramp01(t % 3 / 3, .05, .75);
-    Object.entries(MINTROADS).forEach(([n, a]) => ROAD(a, calm.matches, C[n])); if (!calm.matches) ROAD(r, true, c); DEPOT(4, 6, 56, 'MINT', '#57a644'); DEPOT(70, 6, 56, 'FLATHUB', '#3a9cd0'); box(142, 8, 52, 40, '#f7fbfa'); R(142, 8, 52, 7, '#98a8b8'); R(145, 10, 2, 2, '#f0605a'); text('WEBSITE', 154, 19, '#0f1d33'); R(150, 28, 36, 13, '#f6c64d'); text('.DEB', 161, 32, '#0f1d33');
-    PARCEL(r, p, c); const inShop = now !== 'site'; R(24, 78, 84, 28, '#fff6e8'); for (let i = 0; i < 12; i++) R(24 + i * 7, 78, 7, 7, i % 2 ? '#ffffff' : '#2f7f3f'); R(28, 88, 76, 12, inShop ? '#1f6b3f' : '#0f1d33'); text('SOFTWARE MANAGER', 34, 91, '#ffffff'); R(20, 106, 92, 3, WOOD[4]);
-    monitor(84, 118, 60, 38, METAL, (x, y, w, h) => { linuxFace(x, y, w, h); if (p >= 1) { box(x + 24, y + 9, 13, 12, c); tick(x + 26, y + 11, '#0f1d33'); } }); },
-  depots(t) { const N = [['MINT', 'APT', '#57a644'], ['FEDORA', 'DNF', '#3a6fc0'], ['ARCH', 'PACMAN', '#1f9bb8']], p = calm.matches ? .5 : t % 4 / 4; N.forEach(([n, m, c], i) => { const x = 27 + i * 53, down = [[x, 26], [x, 52]], up = [[80, 106], [80, 90], [x, 90], [x, 70]]; ROAD(down, true, mix(c, '#ffffff', .5)); ROAD(up, true, '#f6c64d'); PARCEL(down, ramp01(p, .05, .4), mix(c, '#ffffff', .3)); PARCEL(up, ramp01(p, .45, .95), '#f6c64d'); R(x - 20, 4, 40, 21, mix(c, '#000000', .2)); R(x - 22, 2, 44, 3, mix(c, '#ffffff', .3)); text(n, Math.round(x - n.length * 2), 8, '#ffffff'); plate(m, x, 15); R(x - 15, 50, 30, 20, '#ccd6de'); R(x - 13, 52, 26, 15, c); tick(x - 5, 55); R(x - 4, 70, 8, 2, '#98a8b8'); R(x - 8, 72, 16, 2, '#ccd6de'); });
-    R(44, 103, 72, 19, '#1b2433'); R(42, 101, 76, 3, '#f6c64d'); text('FLATHUB', 67, 110, '#ffffff'); }
+  appmap(t) {
+    const N = [['MINT', 'APT', '#57a644'], ['FEDORA', 'DNF', '#3a6fc0'], ['ARCH', 'PACMAN', '#1f9bb8']], X = [56, 132, 208], p = calm.matches ? .5 : t % 4 / 4;
+    if (mapT0 === null) mapT0 = t;
+    if (calm.matches) Object.assign(cam, mapView(mapSel));
+    else { const k = mapUser ? 1 : ease(ramp01(t - mapT0, .6, 2.6)), a = mapView('mint'), b = mapView(mapUser ? mapSel : 'all');
+      cam.x += (lerp(a.x, b.x, k) - cam.x) * .1; cam.y += (lerp(a.y, b.y, k) - cam.y) * .1; cam.s += (lerp(a.s, b.s, k) - cam.s) * .1; }
+    g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(120 - cam.x * cam.s), Math.round(85 - cam.y * cam.s)); g.scale(cam.s, cam.s);
+    N.forEach(([n, m, c], i) => { const x = X[i], low = n.toLowerCase(), dn = mapSel === 'all' || mapSel === low, up = dn || mapSel === 'flathub';
+      const down = i === 0 ? [[[x, 26], [x, 48]], [[x, 70], [x, 78]]] : [[[x, 26], [x, 78]]], ups = x === 132 ? [[132, 134], [132, 102]] : [[132, 134], [132, 124], [x, 124], [x, 102]];
+      down.forEach(a2 => ROAD(a2, true, dn ? c : mix(c, '#a9c8d8', .7))); ROAD(ups, true, up ? '#f6c64d' : mix('#f6c64d', '#a9c8d8', .7));
+      if (dn) down.forEach(a2 => PARCEL(a2, ramp01(p, .05, .4), mix(c, '#ffffff', .3)));
+      if (up) PARCEL(ups, ramp01(p, .45, .95), '#f6c64d');
+      R(x - 24, 4, 48, 21, mix(c, '#000000', .2)); R(x - 26, 2, 52, 3, mix(c, '#ffffff', .3)); text(n, Math.round(x - n.length * 2), 8, '#ffffff'); plate(m, x, 15);
+      R(x - 15, 78, 30, 20, '#ccd6de'); R(x - 13, 80, 26, 15, c); tick(x - 5, 83); R(x - 4, 98, 8, 2, '#98a8b8'); R(x - 8, 100, 16, 2, '#ccd6de'); });
+    R(16, 48, 84, 22, '#fff6e8'); for (let i = 0; i < 12; i++) R(16 + i * 7, 48, 7, 7, i % 2 ? '#ffffff' : '#2f7f3f'); R(20, 58, 76, 10, '#1f6b3f'); text('SOFTWARE MANAGER', 26, 60, '#ffffff');
+    R(96, 136, 72, 19, '#1b2433'); R(94, 134, 76, 3, '#f6c64d'); text('FLATHUB', 119, 143, '#ffffff');
+    g.restore(); }
 });
 
 // Three neighbouring plots, 240x160 each. Side by side they join into one garden: the Unix root and its sparks run across all three.
@@ -499,6 +514,7 @@ function animEnd(t) { g = end.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0)
   if (!calm.matches) { for (let i = 0; i < 3; i++) { const p = (t * .55 + i / 3) % 1, x = lerp(30, -8, p), y = lerp(-36, -26, p) - Math.sin(p * 3.14) * 34; if (p < .95) put(POPS[i], x - 8, y - 8); } for (let i = 0; i < 16; i++) { const p = (t * .09 + hash(i, 80)) % 1; R(-endN + ((hash(i, 81) * endN * 2 + t * 9) % (endN * 2)), -70 + p * 76, Math.sin(t * 3 + i) > 0 ? 3 : 1, 1, [LEAVES.debian, LEAF, LEAVES.arch, LEAVES.redhat][i % 4][4]); } } }
 $$('#work li').forEach(li => { const k = li.closest('[data-ready]').dataset.ready, c = canvas(17, 17); g = c.getContext('2d'); if (k === 'no') put(SEED, 4, 3); else { put(POPS[li.textContent.length % 6], 0, 0); if (k === 'half') { g.clearRect(0, 9, 17, 8); put(SEED, 4, 6); } } li.prepend(c); });
 io.observe(end); pics.forEach(c => io.observe(c));
+$$('[data-map]').forEach(b => b.addEventListener('click', () => { mapSel = b.dataset.map; mapUser = true; $$('[data-map]').forEach(o => o.setAttribute('aria-pressed', o === b)); const c = $('canvas[data-pic="appmap"]'); if (calm.matches && c) drawPic(c, 10); }));
 
 /* ---------- find a famous name on the tree ---------- */
 $$('[data-bud]').forEach(b => b.addEventListener('click', () => { bud = b.dataset.bud; budAt = performance.now() / 1000; const [, x, y, name] = BUDS[bud], l = labels.find(l => l.el.id === 'budname'); l.el.textContent = name; l.x = x; l.y = y - 14; l.a = [6.75, 7.4]; $$('[data-note]').forEach(p => p.hidden = p.dataset.note !== bud); $$('[data-bud]').forEach(o => o.setAttribute('aria-pressed', o === b)); refit(); }));

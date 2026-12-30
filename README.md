@@ -25,10 +25,12 @@ travels the whole way.
 6. **The roots.** "Where's my C: drive?" The Linux file system is also a tree with a root, so it is drawn as
    the roots of this one. Choose what you are looking for and its burrow lights up.
 7. **The popcorn bowl.** 100 kernels stand for 100 Windows games: about 90 pop, about 10 do not.
-8. **Where do my apps come from?** Two road maps side by side (`winmap`, `mintmap`). Windows has the Microsoft Store and .exe
-   files from websites. Mint has two warehouses, its own and Flathub, behind one shop, the Software Manager, and a smaller
-   road for .deb files. There is no list of apps by source: it is too nuanced and changes too often. A third picture (`depots`) shows that each distro has its own warehouse and package manager while
-   Flathub serves them all. Later, "Fill your basket" shows one shop with the same milk on both shelves: the Software
+8. **Where do my apps come from?** Two road maps side by side (`winmap`, `appmap`). Windows has the Microsoft Store and .exe
+   files from websites. The Linux picture is one map with a camera: Mint, Fedora and Arch each have their own warehouse and
+   package manager, Mint's road passes through the Software Manager shop, and shared Flathub feeds all three. It opens zoomed
+   into Mint and pulls back; buttons (Mint, Fedora, Arch, Flathub) steer the camera and light one road. There is no list of
+   apps by source: it is too nuanced and changes too often.
+   Later, "Fill your basket" shows one shop with the same milk on both shelves: the Software
    Manager has Flathub built in, and offers a menu when an app comes from both.
 9. **You already know most of this.** Windows names next to Mint names. Then try it, your first evening and three surprises: USB stick, then Timeshift, updates, drivers and apps,
    then repositories, root and capital letters. Each has a small looping picture.
