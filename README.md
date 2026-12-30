@@ -34,7 +34,7 @@ travels the whole way.
    then repositories, root and capital letters. Each has a small looping picture.
 10. **A pretend terminal, common questions, and where to get help.** You tidy a messy Downloads folder. A file
    window beside the terminal shows each command happening, with its meaning and the Windows way to do the same
-   job (`disk` and `CMD` in `world.js`, `#tells` in `index.html`). After the questions, "Linux has free cousins" shows BSD, Linux and
+   job (`disk` and `CMD` in `world.js`, `#tells` in `index.html`). After the questions, "Linux has related systems" shows BSD, Linux and
    Hurd as three plots of one garden: BSD on a real Unix root, the other two linked only by a dotted line of ideas.
 
 11. **Backups in red.** The red panel sits above the install steps. The Mac guide sorts Macs by chip, because that decides
@@ -42,16 +42,19 @@ travels the whole way.
 12. **Teaser: your own corner of the web.** Two pictures side by side: houses tied to one tower, and the same houses tied to
    each other by a spider web (`web()` in `world.js`). Then the self-hosting buzzwords, one plain sentence each. It ends the story because it is for later.
 
-13. **Why open source matters** comes after the reader has Linux. It opens with the printer from the 1983 scene. Source code
-   is a recipe. Six real cases (`.woes`) show closed software spying, breaking or being dropped, then Ruffle as the open
-   rescue. CrowdStrike is left out: open code would not clearly have helped. Four tiles split price from freedom.
+13. **Why free software matters** comes after the reader has Linux. Four cards in the old recipe-card slot explain running,
+   studying and changing, sharing copies, and sharing changes. Source code is a recipe; the GPL protects the freedoms when
+   modified versions are shared. Six real cases (`.woes`) show proprietary software spying, breaking or being dropped, then
+   Ruffle as the free software rescue. CrowdStrike is left out: free code would not clearly have helped. Four tiles split price
+   from freedom. A compact note explains that Mint is mostly free software but is not FSF-endorsed as completely free, and that
+   nonfree additions are usually proprietary. The section stays shorter than its old 733 words so the guide remains about switching.
 14. **Swap your apps, one at a time** (`#kinds`). Apps you install are simple swaps. Services you sign in to need a server,
    which leads into self-hosting.
 15. **Side trips**: the Mac guide, "Words you may overhear" and the cousins are popups (`dialog.side`), so they don't break the
    story. Any link to one opens it. Without JavaScript they sit at the end of the page.
 
 **Page order**, one line of thought: what Linux is, its story, choosing a version and desktop, worries (C: drive, games, apps,
-names, surprises, terminal, questions), try it, get help, why open source, swap your apps, self-hosting, side trips.
+names, surprises, terminal, questions), try it, get help, why free software matters, swap your apps, self-hosting, side trips.
 
 ## Ideas backlog (add later, keep simple)
 
@@ -95,13 +98,15 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   license banned charging money. Android uses the Linux kernel without GNU tools. Ubuntu 25.10 and 26.04 replaced
   GNU coreutils with a Rust rewrite, so the page says "many distros" use GNU's.
 - Cousins: BSD descends from Unix code. FreeBSD code is in the PlayStation 3, 4 and 5 and in Apple's Darwin (macOS,
-  iOS). GNU began the Hurd in 1990; Debian GNU/Hurd exists but has never been an official Debian release.
+  iOS). Complete BSD systems are not FSF-endorsed as fully free; the FSF notes nonfree firmware and instructions for obtaining
+  nonfree programs ([common-distros](https://www.gnu.org/distros/common-distros.html)). GNU began the Hurd in 1990; Debian
+  GNU/Hurd exists but has never been an official Debian release.
 - Macs (29 Dec 2026): macOS's XNU kernel combines Mach and BSD code. Fedora Asahi Remix supports M1 and M2, has initial
   M3 support, and does not support M4 or newer. It installs from macOS. T2 Macs (most Intel models from 2018 to 2020) need
   the [t2linux](https://wiki.t2linux.org/state/) kernel. Check [Asahi](https://asahilinux.org/fedora/) again before editing.
 - Apple and BSD: [FreeBSD Foundation](https://freebsdfoundation.org/news-and-events/latest-news/apples-open-source-roots-the-bsd-heritage-behind-macos-and-ios/).
   macOS is not a FreeBSD descendant. NeXTSTEP (Mach plus BSD) is older, and Apple added some FreeBSD parts later.
-- Closed software cases: Avast ([FTC 2024](https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-finalizes-order-avast-banning-it-selling-or-licensing-web-browsing-data-advertising-requiring-it)),
+- Proprietary software cases: Avast ([FTC 2024](https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-finalizes-order-avast-banning-it-selling-or-licensing-web-browsing-data-advertising-requiring-it)),
   Vizio (FTC 2017, 11 million TVs, a settlement), LG (owner's network log in 2013, Texas agreement in May 2026), SafeDisc and SecuROM discs on Windows 10 (PCWorld), The Crew (servers off
   31 March 2024, revived by fans on 15 September 2025), Flash (ended 31 December 2020, blocked from 12 January 2021), Club Penguin (closed 30 March 2017).
 - The printer story: Stallman's own account in [The GNU Project](https://www.gnu.org/gnu/thegnuproject.html). Sources disagree
@@ -110,8 +115,27 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   Red Hat, with Microsoft at 1.2% of changes.
 - Epic's launcher and Fortnite have been in Linux beta since late 2026.
 - The Software Manager has Flathub built in and hides unverified Flathub apps by default (its source code, December 2026).
-- Free and libre: [gnu.org](https://www.gnu.org/philosophy/free-sw.html). The GPL's sharing rule applies only when you pass
-  a changed version on, and it allows charging money ([text](https://www.gnu.org/licenses/gpl-3.0.txt), section 4).
+- Free software (checked 30 Dec 2026): the four freedoms are to run the program as you wish, study and change it, redistribute
+  copies, and distribute modified versions. Source access is a precondition for studying, changing and sharing modified versions.
+  Free software can be commercial. ([definition](https://www.gnu.org/philosophy/free-sw.html))
+- Free software and open source cover nearly the same programs but express different values. Only a minuscule fraction of open
+  source software is nonfree; most nonfree licenses are not open source either. ([GNU on the distinction](https://www.gnu.org/philosophy/open-source-misses-the-point.html),
+  [GNU on the overlap](https://www.gnu.org/philosophy/free-open-overlap.html))
+- The GPL's sharing rule applies when you pass on a changed version, and it allows charging money
+  ([text](https://www.gnu.org/licenses/gpl-3.0.txt), section 4).
+- Fully free distros (checked 30 Dec 2026): FSF-endorsed systems include and propose exclusively free software, reject nonfree
+  apps, drivers, firmware and documentation, and follow the [Free System Distribution Guidelines](https://www.gnu.org/distros/free-system-distribution-guidelines.html).
+  The FSF compares these distros only by freedom, not quality or security. ([endorsed list](https://www.gnu.org/distros/free-distros.html))
+- Mint is not FSF-endorsed as completely free. The FSF identifies nonfree binary blobs in its packaged kernel, nonfree programs
+  in its repositories and proprietary codecs. ([FSF on Mint](https://www.gnu.org/distros/common-distros.html)) Mint's own FAQ says
+  proprietary drivers are easy to install but not installed by default, and that the vast majority of components are free and open
+  source. ([Mint FAQ](https://linuxmint.com/faq.php), checked 30 Dec 2026). The page therefore says "mostly free software", not
+  that the whole distro or its foundation is entirely free.
+- Ruffle describes itself as free and open source under MIT/Apache 2.0 ([ruffle.rs](https://ruffle.rs/)). Ardour uses GPLv2
+  ([license](https://ardour.org/)) and offers source code for people who do not want or cannot pay for its pre-built versions
+  ([download](https://ardour.org/download.html)). Both were checked on 30 Dec 2026.
+- OpenAlternative included entries marked "Unknown" and "Other" license when checked on 30 Dec 2026, so the page tells readers
+  to check each app's license rather than calling everything in the directory free software. ([directory](https://openalternative.co/)).
 - The optional section and the gaming-distro answer draw on [wfh's guide on Lemmy](https://lemmy.world/post/17833151)
   (July 2024), reworded. Its NVIDIA and X11 advice is out of date and its list of distros to avoid is opinion, so both
   are left out.

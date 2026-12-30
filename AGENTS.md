@@ -31,12 +31,15 @@ the owner asks.
 ## Decisions the owner has made
 
 - **Assume no knowledge.** Explain every term the first time, in plain words, with a Windows comparison where one helps.
-- **Keep one flowing story:** what Linux is, its history, worries, trying it, why open source matters, swapping apps,
+- **Keep one flowing story:** what Linux is, its history, worries, trying it, why free software matters, swapping apps,
   self-hosting. Put side topics in a popup (`dialog.side`), not in the middle.
+- **Keep free software guidance concise and tied to switching.** Replace repeated explanations rather than adding parallel ones,
+  and link to primary sources for detail. Mint is mostly free software but not FSF-endorsed as completely free; nonfree additions
+  are okay when readers understand the distinction.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
-- **Backups are red and prominent.** So are the "not open" tiles, because they must read as negative.
+- **Backups are red and prominent.** So are the proprietary tiles, because they must read as negative.
 - **Load nothing from other sites.** Fonts, scripts and pictures are local. Outside links are fine.
 - **It must work without JavaScript, by keyboard and on a phone.**
 
