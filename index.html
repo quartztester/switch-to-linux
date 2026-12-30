@@ -129,13 +129,14 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
 
 @media (max-width:899px){
   body{font-size:17px}
-  nav{gap:8px}nav a.keep:not(.brand){display:block;padding:12px 10px}#menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer;clip-path:var(--step)}#menu:focus-visible{outline-offset:-6px}
+  nav{gap:8px}nav a.keep:not(.brand){display:block;padding:12px 10px;white-space:nowrap}#menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer;clip-path:var(--step)}#menu:focus-visible{outline-offset:-6px}
   #links:not(:popover-open){display:none}#links{position:fixed;inset:56px 0 auto;width:100%;max-height:calc(100dvh - 56px);overflow:auto;flex-direction:column;align-items:stretch;gap:0;padding:6px 0 14px;background:var(--night)}#links::backdrop{background:rgba(8,16,38,.6)}
   nav #links a{font-size:20px;padding:12px var(--edge)}#links :focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:none}#motion{display:flex;align-items:center;gap:12px;width:auto;height:52px;padding:0 var(--edge);font:400 20px/1 "Atkinson Hyperlegible",sans-serif}#motion span{position:static;width:auto;height:auto;clip-path:none}
   .fate,.ways,.ways.four,.flat,.twin,.plots,.links{grid-template-columns:minmax(0,1fr)}.pairs{grid-template-columns:1fr 1fr}
   .jobs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--edge);margin:22px calc(var(--edge)*-1) 16px;padding:0 var(--edge) 10px}.jobs button{flex:none;max-width:215px;scroll-snap-align:start;font-size:16px;padding:12px 14px}
   .plots li>div,.plots li:first-child>div,.plots li:last-child>div{padding:22px var(--edge) 48px}#gui{min-height:260px;order:-1}#termform{font-size:14px}#termform input{font-size:16px}#guibody{padding:14px}#guibody ul{grid-template-columns:repeat(3,1fr);gap:6px}#told{gap:14px}#wall ul{grid-template-columns:1fr 1fr;gap:10px}#wall li button{font-size:15px;padding:8px 8px 12px}.qa{columns:1}#termform pre{height:170px}.warn{display:block}.warn .go{margin-top:18px}
 }
+@media (max-width:359px){nav a.keep:not(.brand){display:none}.brand{font-size:27px}}
 /* the story: card under the picture on an upright screen, beside it on a wide one. world.js asks the same question */
 @media (max-width:639px),(max-width:899px) and (orientation:portrait){
   .step{align-items:flex-end;justify-content:center;padding:0 12px;min-height:140svh}.step.long{min-height:180svh}

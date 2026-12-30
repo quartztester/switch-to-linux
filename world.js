@@ -303,13 +303,44 @@ function popcorn(u, t) { if (u < 10.1) return; const cave = [0, BOWLY - 66]; dis
 const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 labels.forEach(l => { const y = YEARS.find(([n]) => 'y' + n === l.el.id); if (y) l.y = -y[1] * HGT / 40; const n = l.el.dataset.node && nodeOf(l.el.dataset.node); if (n) { l.x = n.x; l.y = n.y - 4; } });
 const SCENE = [[8, -1866], [0, -1480], [-84, -1040], [84, -1040], [-8, -665], [-36, -48], [0, -285], [0, -306], [-60, -326], [0, -30], [0, 163], [0, 545]];
-let W, H, px, wide, anchors, cams, visible = true;
+let W, H, px, wide, anchors, ends, cams, visible = true;
 const upright = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
-function layout() { const dpr = devicePixelRatio || 1, vw = innerWidth, vh = $('#view').clientHeight; wide = !upright.matches; const k = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.max(1, Math.round(vw * dpr / 262))); px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
-  const top = stage.getBoundingClientRect().top + scrollY, nav = 56;
-  anchors = cards.map((c, i) => { const r = c.getBoundingClientRect(), y = r.top + scrollY; return i === 0 ? top : wide ? y + r.height / 2 - (vh + nav) / 2 : y + r.height - vh + 12; });
-  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); let [x, y] = SCENE[i], fx, fy; if (wide && (i === 2 || i === 3)) x = 0; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + (vh - r.height - 12)) / 2 / px; } return [x - fx, y - fy]; }); }
-function readU() { const s = scrollY; if (s <= anchors[0]) return 0; for (let i = 0; i < anchors.length - 1; i++) if (s < anchors[i + 1]) { const f = (s - anchors[i]) / (anchors[i + 1] - anchors[i]); return i + ramp01(f, .1, .92); } return anchors.length - 1; }
+function layout() {
+  const dpr = devicePixelRatio || 1, vw = innerWidth, vh = $('#view').clientHeight;
+  wide = !upright.matches;
+  const k = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.max(1, Math.round(vw * dpr / 262)));
+  px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
+  const top = stage.getBoundingClientRect().top + scrollY, nav = 56, gap = 12, safeTop = nav + gap, safeBottom = vh - gap;
+  const cardTops = [];
+  anchors = []; ends = [];
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), y = r.top + scrollY, h = r.height, step = c.closest('.step'), stepTop = step.getBoundingClientRect().top + scrollY;
+    let startTop, start, end;
+    if (i === 0) { start = top; end = Math.max(start, y + h - safeBottom); startTop = y - stepTop; }
+    else {
+      const centeredTop = wide ? (vh + nav - h) / 2 : vh - h - gap;
+      if (h <= safeBottom - safeTop) { startTop = centeredTop; start = end = y - startTop; }
+      else {
+        // A tall card cannot fit below the picture. Start with its heading visible, then let
+        // the page scroll it naturally while keeping this scene still until the card is read.
+        startTop = wide ? safeTop : Math.max(safeTop, vh * .35);
+        start = y - startTop; end = y + h - safeBottom;
+      }
+    }
+    cardTops.push(startTop); anchors.push(start); ends.push(end);
+    step.style.scrollMarginTop = `${stepTop - start}px`;
+  });
+  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); let [x, y] = SCENE[i], fx, fy; if (wide && (i === 2 || i === 3)) x = 0; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
+}
+function readU() {
+  const s = scrollY;
+  if (s <= ends[0]) return 0;
+  for (let i = 1; i < anchors.length; i++) {
+    if (s < anchors[i]) { const a = ends[i - 1], b = anchors[i], f = b > a ? clamp((s - a) / (b - a)) : 1; return i - 1 + ramp01(f, .1, .92); }
+    if (s <= ends[i]) return i;
+  }
+  return anchors.length - 1;
+}
 let U = null, lastHash = '';
 function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; draw(U, t); }
 // A phone shows only half the crown above the card, so the camera drifts over it and goes to the bud you ask for.
@@ -325,7 +356,7 @@ function draw(u, t) { g = ctx; T = t; g.setTransform(1, 0, 0, 1, 0, 0); g.imageS
 // Every other desktop on the Arch Wiki's list (Dec 2026). [id, name, description, screenshot by, licence, source]
 const wall = $('#wall'), make$ = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const mini = make$('canvas'); mini.width = 60; mini.height = 44; FACES.other = (x, y) => g.drawImage(mini, x, y);
-function pickDesk(id) { sel = DESK.indexOf(id); selAt = performance.now() / 1000; $$('[data-desk]').forEach(o => o.setAttribute('aria-pressed', o.dataset.desk === id)); $('#others').setAttribute('aria-pressed', id === 'other'); $$('[data-shot]').forEach(f => f.hidden = f.dataset.shot !== id); }
+function pickDesk(id) { sel = DESK.indexOf(id); selAt = performance.now() / 1000; $$('[data-desk]').forEach(o => o.setAttribute('aria-pressed', o.dataset.desk === id)); $('#others').setAttribute('aria-pressed', id === 'other'); $$('[data-shot]').forEach(f => f.hidden = f.dataset.shot !== id); refit(); }
 $$('[data-desk]').forEach(b => b.addEventListener('click', () => pickDesk(b.dataset.desk)));
 $$('#wall li').forEach(li => { const b = make$('button'), id = li.dataset.id, name = $('b', li).textContent, about = $('span', li).textContent; b.append(...li.childNodes); li.append(b);
   b.addEventListener('click', () => { const img = $('#othershot'); img.onload = () => { const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(img, 0, 0, 60, 44); pickDesk('other'); }; img.alt = 'The ' + name + ' desktop'; img.src = `assets/desktops/${id}.webp`; $('#othertext').replaceChildren(make$('b', name + '.'), ' ' + about); wall.close(); }); });
@@ -333,7 +364,7 @@ $('#others').addEventListener('click', () => { wall.showModal(); wall.scrollTop 
 // side trips: a link to a .side dialog opens it as a popup; without this script it is an ordinary part of the page
 const openSide = hash => { const d = hash.length > 1 && document.getElementById(hash.slice(1))?.closest('.side'); if (d && !d.open) { d.showModal(); d.scrollTop = 0; snap(); } return d; };
 addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && !a.closest('.side') && openSide(a.hash)) e.preventDefault(); if (e.target.matches?.('.shut')) e.target.closest('dialog').close(); });
-$$('[data-den]').forEach(b => b.addEventListener('click', () => { den = b.dataset.den; $$('[data-den]').forEach(o => o.setAttribute('aria-pressed', o === b)); $$('[data-path]').forEach(f => f.hidden = f.dataset.path !== b.dataset.den); $$('#labels [data-den0]').forEach(l => l.classList.toggle('hot', l.dataset.den0 === den)); }));
+$$('[data-den]').forEach(b => b.addEventListener('click', () => { den = b.dataset.den; $$('[data-den]').forEach(o => o.setAttribute('aria-pressed', o === b)); $$('[data-path]').forEach(f => f.hidden = f.dataset.path !== b.dataset.den); $$('#labels [data-den0]').forEach(l => l.classList.toggle('hot', l.dataset.den0 === den)); refit(); }));
 
 /* ---------- the three install pictures ---------- */
 function stick(x, y) { box(x, y, 20, 11, '#cf3a3f'); box(x + 20, y + 2, 8, 7, '#ccd6de'); put(SEED, x + 5, y); }
@@ -470,7 +501,7 @@ $$('#work li').forEach(li => { const k = li.closest('[data-ready]').dataset.read
 io.observe(end); pics.forEach(c => io.observe(c));
 
 /* ---------- find a famous name on the tree ---------- */
-$$('[data-bud]').forEach(b => b.addEventListener('click', () => { bud = b.dataset.bud; budAt = performance.now() / 1000; const [, x, y, name] = BUDS[bud], l = labels.find(l => l.el.id === 'budname'); l.el.textContent = name; l.x = x; l.y = y - 14; l.a = [6.75, 7.4]; $$('[data-note]').forEach(p => p.hidden = p.dataset.note !== bud); $$('[data-bud]').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
+$$('[data-bud]').forEach(b => b.addEventListener('click', () => { bud = b.dataset.bud; budAt = performance.now() / 1000; const [, x, y, name] = BUDS[bud], l = labels.find(l => l.el.id === 'budname'); l.el.textContent = name; l.x = x; l.y = y - 14; l.a = [6.75, 7.4]; $$('[data-note]').forEach(p => p.hidden = p.dataset.note !== bud); $$('[data-bud]').forEach(o => o.setAttribute('aria-pressed', o === b)); refit(); }));
 
 /* ---------- Windows names and Mint names ---------- */
 const SIGN = { menu() { R(2, 1, 16, 16, '#1b2433'); [0, 1, 2, 3].forEach(i => { R(4, 3 + i * 3, 2, 2, ['#93cc52', '#f6c64d', '#f0605a', '#76c8e8'][i]); R(8, 3 + i * 3, 8, 2, '#8fa0a4'); }); },
@@ -578,7 +609,7 @@ pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; st
 $('#links').addEventListener('click', e => { if (e.target.closest('a')) $('#links').hidePopover?.(); });
 const send = $('#send'); if (navigator.share) { send.hidden = false; send.addEventListener('click', () => navigator.share({ title: document.title, url: location.href.split('#')[0] + '#start' }).catch(() => { /* closed without sending */ })); }
 
-const refit = () => { layout(); drawEnd(); snap(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
+const refit = () => { snap(); layout(); drawEnd(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
 openSide(location.hash);
  addEventListener('load', refit); document.fonts?.ready.then(refit); $$('.card img').forEach(i => i.addEventListener('load', refit));
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(stage);
