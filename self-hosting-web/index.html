@@ -257,6 +257,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 @media (min-width:900px){.open .card p{max-width:min(23em,35vw)}}
 .card [aria-live]+p{margin-top:12px}
 @media (min-width:640px){.steps .versus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chores a{display:inline-block;min-height:24px}.chores{list-style:none;margin:10px 0 12px}.chores li{padding-left:14px;border-left:4px solid #7a4a12;font-size:17px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -441,8 +442,18 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 
     <section class="step"><noscript><img src="assets/still/step-18.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Remote control or caretaker?</h2>
-      <p>Somebody has to look after those apps. <b><a href="https://dockge.kuma.pet/">Dockge</a></b> and <b><a href="https://www.portainer.io/">Portainer</a></b> are remote controls for <a href="https://www.docker.com/">Docker</a> boxes: start, stop, update. You still choose and connect every box yourself.</p>
-      <p>An <b>all-in-one</b> is more like a caretaker. You pick an app, press Install, and most of the work is done for you. <a href="https://casaos.zimaspace.com/">CasaOS</a>, <a href="https://cosmos-cloud.io/">Cosmos</a> and <a href="https://runtipi.io/">Runtipi</a> use Docker boxes underneath. <b><a href="https://yunohost.org/">YunoHost</a></b> doesn't, and it also looks after logins, backups and calls.</p>
+      <p>Somebody has to look after those apps. <b><a href="https://dockge.kuma.pet/">Dockge</a></b> and <b><a href="https://www.portainer.io/">Portainer</a></b> are remote controls for <a href="https://www.docker.com/">Docker</a> boxes: start, stop, update. The scaffolding around the boxes is your job:</p>
+      <ul class="chores">
+        <li><b>Certificates:</b> the ID cards</li>
+        <li><b>Backups:</b> second copies</li>
+        <li><b>Security:</b> <a href="https://github.com/fail2ban/fail2ban">fail2ban</a> blocks password guessers</li>
+        <li><b>Upgrades:</b> new versions of everything</li>
+        <li><b>Reverse proxy:</b> the receptionist</li>
+        <li><b>DNS:</b> the phone book</li>
+        <li><b>Monitoring:</b> noticing what broke</li>
+      </ul>
+      <p>An <b>all-in-one</b> is more like a caretaker. <b><a href="https://yunohost.org/">YunoHost</a></b> and <b><a href="https://cosmos-cloud.io/">Cosmos</a></b> bring the tools for most of these jobs. You still press a button now and then, for example to upgrade.</p>
+      <p class="roomy"><a href="https://casaos.zimaspace.com/">CasaOS</a> and <a href="https://runtipi.io/">Runtipi</a> are all-in-ones too. Check which jobs they cover.</p>
     </div></section>
 
     <section class="step" id="yunohost"><noscript><img src="assets/still/step-19.webp" width="868" height="712" alt=""></noscript><div class="card">
