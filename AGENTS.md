@@ -52,9 +52,10 @@ Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/` and pillar 3
   the router a switchboard, a port an extension, a reverse proxy a receptionist, HTTPS a scrambled call, a VPN a private line, an app's helper programs a kitchen.
   Keep those pictures and don't mix in others. One picture means one thing: the café is only ever the server, so Sam sits outside a bookshop. Its reader is brand new to computers. The author prefers YunoHost; say that it is their
   opinion, and be fair to Docker.
-- **Pillar 3 follows one evening's drive.** The car is the browser, a website a stop, a tracker a tag stuck on the car, a tracking company a stranger in a coat,
+- **Pillar 3 follows one evening's drive.** It is a map seen from above, unlike pillars 1 and 2. The car is the browser, every building a website with its page on the roof, a tracker a tag stuck on the car, a tracking company a stranger in a coat,
   a fingerprint dents and stickers, the profile a diary, a VPN a tunnel, and privacy curtains in a glass house. Flock's cameras are the same idea in a real street;
   never say that Flock and web trackers are connected. Call the FTC cases settlements, and say "can" where the evidence is mixed.
+  Sam never searches for the secret; companies guess it. Every real case links to its source in the text.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
