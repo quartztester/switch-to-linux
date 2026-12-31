@@ -303,13 +303,44 @@ function popcorn(u, t) { if (u < 10.1) return; const cave = [0, BOWLY - 66]; dis
 const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 labels.forEach(l => { const y = YEARS.find(([n]) => 'y' + n === l.el.id); if (y) l.y = -y[1] * HGT / 40; const n = l.el.dataset.node && nodeOf(l.el.dataset.node); if (n) { l.x = n.x; l.y = n.y - 4; } });
 const SCENE = [[8, -1866], [0, -1480], [-84, -1040], [84, -1040], [-8, -665], [-36, -48], [0, -285], [0, -306], [-60, -326], [0, -30], [0, 163], [0, 545]];
-let W, H, px, wide, anchors, cams, visible = true;
+let W, H, px, wide, anchors, ends, cams, visible = true;
 const upright = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
-function layout() { const dpr = devicePixelRatio || 1, vw = innerWidth, vh = $('#view').clientHeight; wide = !upright.matches; const k = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.max(1, Math.round(vw * dpr / 262))); px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
-  const top = stage.getBoundingClientRect().top + scrollY, nav = 56;
-  anchors = cards.map((c, i) => { const r = c.getBoundingClientRect(), y = r.top + scrollY; return i === 0 ? top : wide ? y + r.height / 2 - (vh + nav) / 2 : y + r.height - vh + 12; });
-  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); let [x, y] = SCENE[i], fx, fy; if (wide && (i === 2 || i === 3)) x = 0; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + (vh - r.height - 12)) / 2 / px; } return [x - fx, y - fy]; }); }
-function readU() { const s = scrollY; if (s <= anchors[0]) return 0; for (let i = 0; i < anchors.length - 1; i++) if (s < anchors[i + 1]) { const f = (s - anchors[i]) / (anchors[i + 1] - anchors[i]); return i + ramp01(f, .1, .92); } return anchors.length - 1; }
+function layout() {
+  const dpr = devicePixelRatio || 1, vw = innerWidth, vh = $('#view').clientHeight;
+  wide = !upright.matches;
+  const k = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.max(1, Math.round(vw * dpr / 262)));
+  px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
+  const top = stage.getBoundingClientRect().top + scrollY, nav = 56, gap = 12, safeTop = nav + gap, safeBottom = vh - gap;
+  const cardTops = [];
+  anchors = []; ends = [];
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), y = r.top + scrollY, h = r.height, step = c.closest('.step'), stepTop = step.getBoundingClientRect().top + scrollY;
+    let startTop, start, end;
+    if (i === 0) { start = top; end = Math.max(start, y + h - safeBottom); startTop = y - stepTop; }
+    else {
+      const centeredTop = wide ? (vh + nav - h) / 2 : vh - h - gap;
+      if (h <= safeBottom - safeTop) { startTop = centeredTop; start = end = y - startTop; }
+      else {
+        // A tall card cannot fit below the picture. Start with its heading visible, then let
+        // the page scroll it naturally while keeping this scene still until the card is read.
+        startTop = wide ? safeTop : Math.max(safeTop, vh * .35);
+        start = y - startTop; end = y + h - safeBottom;
+      }
+    }
+    cardTops.push(startTop); anchors.push(start); ends.push(end);
+    step.style.scrollMarginTop = `${stepTop - start}px`;
+  });
+  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); let [x, y] = SCENE[i], fx, fy; if (wide && (i === 2 || i === 3)) x = 0; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
+}
+function readU() {
+  const s = scrollY;
+  if (s <= ends[0]) return 0;
+  for (let i = 1; i < anchors.length; i++) {
+    if (s < anchors[i]) { const a = ends[i - 1], b = anchors[i], f = b > a ? clamp((s - a) / (b - a)) : 1; return i - 1 + ramp01(f, .1, .92); }
+    if (s <= ends[i]) return i;
+  }
+  return anchors.length - 1;
+}
 let U = null, lastHash = '';
 function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; draw(U, t); }
 // A phone shows only half the crown above the card, so the camera drifts over it and goes to the bud you ask for.
@@ -325,7 +356,7 @@ function draw(u, t) { g = ctx; T = t; g.setTransform(1, 0, 0, 1, 0, 0); g.imageS
 // Every other desktop on the Arch Wiki's list (Dec 2026). [id, name, description, screenshot by, licence, source]
 const wall = $('#wall'), make$ = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const mini = make$('canvas'); mini.width = 60; mini.height = 44; FACES.other = (x, y) => g.drawImage(mini, x, y);
-function pickDesk(id) { sel = DESK.indexOf(id); selAt = performance.now() / 1000; $$('[data-desk]').forEach(o => o.setAttribute('aria-pressed', o.dataset.desk === id)); $('#others').setAttribute('aria-pressed', id === 'other'); $$('[data-shot]').forEach(f => f.hidden = f.dataset.shot !== id); }
+function pickDesk(id) { sel = DESK.indexOf(id); selAt = performance.now() / 1000; $$('[data-desk]').forEach(o => o.setAttribute('aria-pressed', o.dataset.desk === id)); $('#others').setAttribute('aria-pressed', id === 'other'); $$('[data-shot]').forEach(f => f.hidden = f.dataset.shot !== id); refit(); }
 $$('[data-desk]').forEach(b => b.addEventListener('click', () => pickDesk(b.dataset.desk)));
 $$('#wall li').forEach(li => { const b = make$('button'), id = li.dataset.id, name = $('b', li).textContent, about = $('span', li).textContent; b.append(...li.childNodes); li.append(b);
   b.addEventListener('click', () => { const img = $('#othershot'); img.onload = () => { const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(img, 0, 0, 60, 44); pickDesk('other'); }; img.alt = 'The ' + name + ' desktop'; img.src = `assets/desktops/${id}.webp`; $('#othertext').replaceChildren(make$('b', name + '.'), ' ' + about); wall.close(); }); });
@@ -333,7 +364,7 @@ $('#others').addEventListener('click', () => { wall.showModal(); wall.scrollTop 
 // side trips: a link to a .side dialog opens it as a popup; without this script it is an ordinary part of the page
 const openSide = hash => { const d = hash.length > 1 && document.getElementById(hash.slice(1))?.closest('.side'); if (d && !d.open) { d.showModal(); d.scrollTop = 0; snap(); } return d; };
 addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && !a.closest('.side') && openSide(a.hash)) e.preventDefault(); if (e.target.matches?.('.shut')) e.target.closest('dialog').close(); });
-$$('[data-den]').forEach(b => b.addEventListener('click', () => { den = b.dataset.den; $$('[data-den]').forEach(o => o.setAttribute('aria-pressed', o === b)); $$('[data-path]').forEach(f => f.hidden = f.dataset.path !== b.dataset.den); $$('#labels [data-den0]').forEach(l => l.classList.toggle('hot', l.dataset.den0 === den)); }));
+$$('[data-den]').forEach(b => b.addEventListener('click', () => { den = b.dataset.den; $$('[data-den]').forEach(o => o.setAttribute('aria-pressed', o === b)); $$('[data-path]').forEach(f => f.hidden = f.dataset.path !== b.dataset.den); $$('#labels [data-den0]').forEach(l => l.classList.toggle('hot', l.dataset.den0 === den)); refit(); }));
 
 /* ---------- the three install pictures ---------- */
 function stick(x, y) { box(x, y, 20, 11, '#cf3a3f'); box(x + 20, y + 2, 8, 7, '#ccd6de'); put(SEED, x + 5, y); }
@@ -379,6 +410,8 @@ Object.assign(PICS, {
 const DUSK = ['#6b8f9c', '#56707c', '#24160f'], lens = (x, y, c) => { for (let q = 0; q < 18; q++) R(x + 13 + q, y + 13 + q, 5, 5, WOOD[1]); disc(x, y, 17, 17, c); for (let q = 0; q < 90; q++) R(x + Math.cos(q / 14.3) * 18 - 1, y + Math.sin(q / 14.3) * 18 - 1, 3, 3, '#ffffff'); };
 const card = (x, y, w, h) => { R(x + 2, y + 2, w, h, '#5b8a99'); R(x, y, w, h, '#ffffff'); R(x, y, w, 3, '#cf3a3f'); };
 Object.assign(PICS, {
+  runany() { disc(80, 112, 70, 6, '#7fb6c6'); monitor(12, 12, 126, 80, METAL, (x, y, w, h) => { R(x, y, w, h, '#16355c'); R(x + 8, y + 8, w - 16, h - 16, '#f7fbfa'); text('YOUR APPS', x + 43, y + 13, '#1b2433'); const cx = x + w / 2, cy = y + h / 2 + 5; disc(cx, cy, 23, 23, '#2f7f3f'); for (let i = -10; i <= 10; i++) R(cx - 5, cy + i, Math.round((10 - Math.abs(i)) * 1.4), 1, '#ffffff'); }); put(TUX, 127, 84); },
+  passcopy() { disc(80, 112, 74, 6, '#7fb6c6'); [8, 100].forEach(x => { card(x, 12, 52, 76); text('APP', x + 20, 20, '#1b2433'); [32, 26, 34, 22].forEach((w, i) => R(x + 10, 36 + i * 10, w, 3, i === 2 ? '#f6c64d' : '#98a8b8')); }); sheet(72, 30, '#f6c64d'); R(64, 50, 32, 3, '#1b2433'); R(88, 45, 3, 3, '#1b2433'); R(91, 48, 3, 3, '#1b2433'); R(94, 51, 3, 3, '#1b2433'); R(91, 54, 3, 3, '#1b2433'); R(88, 57, 3, 3, '#1b2433'); put(TUX, 0, 80); put(TUX, 134, 80); },
   sealed(t) { const a = calm.matches ? .6 : t * .8; disc(80, 108, 44, 6, '#7fb6c6'); R(44, 24, 72, 82, '#98a8b8'); R(44, 24, 10, 82, '#ccd6de'); R(106, 24, 10, 82, '#66758a'); for (let y = 32; y < 104; y += 8) R(44, y, 72, 1, '#7a899a'); disc(80, 24, 36, 7, '#66758a'); disc(80, 23, 34, 5, '#ccd6de'); R(44, 42, 72, 44, '#33415a'); R(44, 42, 72, 2, '#f6c64d'); R(44, 84, 72, 2, '#f6c64d'); g.save(); g.scale(2, 2); text('APP', 25, 30, '#ffffff'); g.restore(); R(88, 54, 2, 10, '#f6c64d'); R(98, 54, 2, 10, '#f6c64d'); R(88, 52, 12, 2, '#f6c64d'); R(84, 63, 20, 14, '#f6c64d'); R(93, 67, 2, 6, '#1b2433'); lens(112 + Math.cos(a) * 12, 84 + Math.sin(a) * 6, '#04060b'); },
   recipe(t) { const p = cycle(t, 6), k = ramp01(p, .25, .6), ok = k >= 1; disc(74, 112, 60, 5, '#7fb6c6'); card(28, 10, 76, 100); text('RECIPE', 54, 18, '#1b2433'); [58, 48, 60, 52, 60, 40].forEach((w, i) => { const y = 32 + i * 12; R(34, y, 3, 3, '#f6c64d'); R(41, y, w - 4, 3, i === 3 ? '#f0605a' : '#98a8b8'); }); R(41, 68, 48 * k, 3, '#2f7f3f'); if (!ok) { const x = 41 + 48 * k; for (let i = 0; i < 14; i++) R(x + i, 66 - i, 4, 4, i < 3 ? '#1b2433' : i > 11 ? '#f0605a' : '#e8962a'); } else tick(93, 65); tux(130, 112, t, ok); },
   passon(t) { const p = cycle(t, 7), C = ['#3a7fc0', '#e8962a', '#8a5cc7'], n = p < .3 ? 1 : p < .6 ? 2 : 3; for (let i = 0; i < 3; i++) { const x = 4 + i * 54, on = i < n; disc(x + 22, 88, 8, 8, '#e8b58a'); disc(x + 22, 83, 8, 4, '#5b3a22'); R(x + 9, 97, 27, 20, C[i]); if (!on) continue; card(x, 14, 44, 62); for (let j = 0; j < 3 + i; j++) R(x + 6, 24 + j * 7, 30 - (j % 2) * 7, 3, j < 3 ? '#98a8b8' : C[j - 2]); plate('GPL', x + 22, 63, '#1f6b49'); if (i < n - 1) { R(x + 45, 43, 6, 3, '#1b2433'); R(x + 48, 41, 2, 7, '#1b2433'); R(x + 50, 43, 2, 3, '#1b2433'); } } },
@@ -402,7 +435,7 @@ Object.assign(PICS, {
   mine(t) { const p = cycle(t, 6); monitor(26, 6, 108, 66, METAL, (x, y, w, h) => { R(x, y, w, h, '#16355c'); C5.slice(0, 4).forEach((c, i) => { const k = ease(ramp01(p, .05 + i * .12, .2 + i * .12)); if (k > 0) box(x + 8 + i * 24, y + 10 - (1 - k) * 14, 18, 18, c); }); [0, 1, 2].forEach(i => { if (p > .55 + i * .08) sheet(x + 20 + i * 24, y + 38, C5[i]); }); }); },
   theirs(t) { monitor(6, 40, 46, 30, METAL, (x, y, w, h) => { R(x, y, w, h, '#3a7fc0'); R(x + 5, y + 5, w - 10, h - 10, '#f7fbfa'); R(x + 5, y + 5, w - 10, 4, '#f0605a'); }); R(56, 64, 40, 2, '#1b2433'); box(96, 6, 54, 86, '#33415a'); for (let i = 0; i < 3; i++) { R(101, 12 + i * 26, 44, 21, '#1b2433'); C5.slice(0, 2).forEach((c, j) => sheet(104 + j * 17, 14 + i * 26, C5[(i + j) % 4])); disc(141, 17 + i * 26, 1, 1, '#93cc52'); } for (let i = 0; i < 2; i++) { const q = calm.matches ? .3 + i * .45 : (t * .3 + i / 2) % 1; R(56 + q * 34, 58, 8, 8, '#ffffff'); R(57 + q * 34, 59, 6, 4, C5[i]); } }
 });
-/* what goes wrong with closed software: six real cases, and one rescue */
+/* what goes wrong with proprietary software: six real cases, and one rescue */
 const eye = (x, y, a, r = 9) => { disc(x, y, r + 5, r - 2, '#ffffff'); disc(x + Math.cos(a) * 4, y + Math.sin(a) * 2, r - 4, r - 4, '#b3202a'); disc(x + Math.cos(a) * 5, y + Math.sin(a) * 2, 2, 2, '#1b2433'); };
 const wall160 = c => R(0, 0, 160, 100, c), page = (x, y) => { R(x, y, 11, 13, '#ffffff'); R(x + 2, y + 3, 7, 1, '#3a7fc0'); R(x + 2, y + 6, 7, 1, '#98a8b8'); R(x + 2, y + 9, 4, 1, '#98a8b8'); };
 const browser = (x, y, w, h, c) => { R(x + 2, y + 2, w, h, '#00000040'); R(x, y, w, h, c); R(x, y, w, 9, '#ccd6de'); ['#f0605a', '#f6c64d', '#93cc52'].forEach((k, i) => R(x + 4 + i * 6, y + 3, 3, 3, k)); R(x + 24, y + 2, w - 30, 5, '#ffffff'); };
@@ -426,16 +459,31 @@ const DEPOT = (x, y, w, name, c) => { R(x, y + 12, w, 32, mix(c, '#000000', .25)
   ROAD = (pts, on, c = '#f6c64d') => pts.slice(1).forEach(([x, y], i) => { const [a, b] = pts[i], n = Math.max(Math.abs(x - a), Math.abs(y - b)); R(Math.min(a, x) - 3, Math.min(b, y) - 3, Math.abs(x - a) + 7, Math.abs(y - b) + 7, on ? mix(c, '#000000', .45) : '#4a3a3a'); for (let k = 2; k < n; k += 6) R(lerp(a, x, k / n), lerp(b, y, k / n), 2, 2, on ? c : '#76625e'); }),
   ALONG = (pts, p) => { const L = pts.slice(1).map(([x, y], i) => Math.abs(x - pts[i][0]) + Math.abs(y - pts[i][1])); let d = p * L.reduce((a, b) => a + b); for (let i = 0; i < L.length; i++) { if (d <= L[i]) return [lerp(pts[i][0], pts[i + 1][0], d / L[i]), lerp(pts[i][1], pts[i + 1][1], d / L[i])]; d -= L[i]; } return pts.at(-1); },
   PARCEL = (pts, p, c) => { if (p <= 0 || p >= 1) return; const [x, y] = ALONG(pts, p); box(x - 6, y - 6, 13, 12, c); R(x - 1, y - 6, 2, 12, '#ffffff'); };
-const WINROADS = [[[46, 52], [46, 88], [100, 88], [100, 118]], [[154, 52], [154, 88], [100, 88], [100, 118]]], MINTROADS = { mint: [[32, 52], [32, 72], [66, 72], [66, 128], [84, 128]], flat: [[98, 52], [98, 72], [66, 72], [66, 128], [84, 128]], site: [[168, 52], [168, 138], [136, 138]] };
+const WINROADS = [[[46, 52], [46, 88], [100, 88], [100, 118]], [[154, 52], [154, 88], [100, 88], [100, 118]]];
+// the fused app map: one camera over one world of 240x170; the buttons steer it
+const MAPVIEWS = { mint: [56, 61, 1.5], fedora: [132, 61, 1.5], arch: [208, 61, 1.5], flathub: [132, 120, 1.5], all: [120, 85, 1] };
+let mapSel = 'all', mapUser = false, mapT0 = null; const cam = { x: 120, y: 85, s: 1 };
+const mapView = v => { const [x, y, s] = MAPVIEWS[v], hx = 120 / s, hy = 85 / s; return { x: Math.min(240 - hx, Math.max(hx, x)), y: Math.min(170 - hy, Math.max(hy, y)), s }; };
 Object.assign(PICS, {
   winmap(t) { const k = calm.matches ? 1 : Math.floor(t / 3) % 2, p = calm.matches ? 1 : ramp01(t % 3 / 3, .05, .75), r = WINROADS[k]; WINROADS.forEach(a => ROAD(a, calm.matches)); if (!calm.matches) ROAD(r, true, k ? '#f0605a' : '#76c8e8'); DEPOT(8, 6, 76, 'MICROSOFT STORE', '#3a9cd0'); [[112, 6], [142, 14], [170, 4]].forEach(([x, y], i) => { box(x, y, 28, 36, '#f7fbfa'); R(x, y, 28, 7, '#98a8b8'); R(x + 2, y + 2, 2, 2, '#f0605a'); R(x + 4, y + 11, 20, 2, '#ccd6de'); R(x + 4, y + 15, 14, 2, '#ccd6de'); R(x + 4, y + 22, 20, 9, C5[(i * 2) % 5]); text('.EXE', x + 7, y + 24, '#0f1d33'); });
     PARCEL(r, p, k ? '#f0605a' : '#76c8e8'); monitor(70, 118, 60, 38, METAL, (x, y, w, h) => { put(WALL, x - 26, y - 12); R(x, y + h - 6, w, 6, '#dcebf5'); [0, 3].forEach(a => [0, 3].forEach(b => R(x + 27 + a, y + h - 6 + b, 2, 2, '#1668c4'))); if (p >= 1) { box(x + 24, y + 10, 13, 12, k ? '#f0605a' : '#76c8e8'); R(x + 29, y + 10, 2, 12, '#ffffff'); } }); },
-  mintmap(t) { const now = ['mint', 'flat', 'site'][calm.matches ? 0 : Math.floor(t / 3) % 3], r = MINTROADS[now], C = { mint: '#93cc52', flat: '#76c8e8', site: '#f6c64d' }, c = C[now], p = calm.matches ? 1 : ramp01(t % 3 / 3, .05, .75);
-    Object.entries(MINTROADS).forEach(([n, a]) => ROAD(a, calm.matches, C[n])); if (!calm.matches) ROAD(r, true, c); DEPOT(4, 6, 56, 'MINT', '#57a644'); DEPOT(70, 6, 56, 'FLATHUB', '#3a9cd0'); box(142, 8, 52, 40, '#f7fbfa'); R(142, 8, 52, 7, '#98a8b8'); R(145, 10, 2, 2, '#f0605a'); text('WEBSITE', 154, 19, '#0f1d33'); R(150, 28, 36, 13, '#f6c64d'); text('.DEB', 161, 32, '#0f1d33');
-    PARCEL(r, p, c); const inShop = now !== 'site'; R(24, 78, 84, 28, '#fff6e8'); for (let i = 0; i < 12; i++) R(24 + i * 7, 78, 7, 7, i % 2 ? '#ffffff' : '#2f7f3f'); R(28, 88, 76, 12, inShop ? '#1f6b3f' : '#0f1d33'); text('SOFTWARE MANAGER', 34, 91, '#ffffff'); R(20, 106, 92, 3, WOOD[4]);
-    monitor(84, 118, 60, 38, METAL, (x, y, w, h) => { linuxFace(x, y, w, h); if (p >= 1) { box(x + 24, y + 9, 13, 12, c); tick(x + 26, y + 11, '#0f1d33'); } }); },
-  depots(t) { const N = [['MINT', 'APT', '#57a644'], ['FEDORA', 'DNF', '#3a6fc0'], ['ARCH', 'PACMAN', '#1f9bb8']], p = calm.matches ? .5 : t % 4 / 4; N.forEach(([n, m, c], i) => { const x = 27 + i * 53, down = [[x, 26], [x, 52]], up = [[80, 106], [80, 90], [x, 90], [x, 70]]; ROAD(down, true, mix(c, '#ffffff', .5)); ROAD(up, true, '#f6c64d'); PARCEL(down, ramp01(p, .05, .4), mix(c, '#ffffff', .3)); PARCEL(up, ramp01(p, .45, .95), '#f6c64d'); R(x - 20, 4, 40, 21, mix(c, '#000000', .2)); R(x - 22, 2, 44, 3, mix(c, '#ffffff', .3)); text(n, Math.round(x - n.length * 2), 8, '#ffffff'); plate(m, x, 15); R(x - 15, 50, 30, 20, '#ccd6de'); R(x - 13, 52, 26, 15, c); tick(x - 5, 55); R(x - 4, 70, 8, 2, '#98a8b8'); R(x - 8, 72, 16, 2, '#ccd6de'); });
-    R(44, 103, 72, 19, '#1b2433'); R(42, 101, 76, 3, '#f6c64d'); text('FLATHUB', 67, 110, '#ffffff'); }
+  appmap(t) {
+    const N = [['MINT', 'APT', '#57a644'], ['FEDORA', 'DNF', '#3a6fc0'], ['ARCH', 'PACMAN', '#1f9bb8']], X = [56, 132, 208], p = calm.matches ? .5 : t % 4 / 4;
+    if (mapT0 === null) mapT0 = t;
+    if (calm.matches) Object.assign(cam, mapView(mapSel));
+    else { const k = mapUser ? 1 : ease(ramp01(t - mapT0, .6, 2.6)), a = mapView('mint'), b = mapView(mapUser ? mapSel : 'all');
+      cam.x += (lerp(a.x, b.x, k) - cam.x) * .1; cam.y += (lerp(a.y, b.y, k) - cam.y) * .1; cam.s += (lerp(a.s, b.s, k) - cam.s) * .1; }
+    g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(120 - cam.x * cam.s), Math.round(85 - cam.y * cam.s)); g.scale(cam.s, cam.s);
+    N.forEach(([n, m, c], i) => { const x = X[i], low = n.toLowerCase(), dn = mapSel === 'all' || mapSel === low, up = dn || mapSel === 'flathub';
+      const down = i === 0 ? [[[x, 26], [x, 48]], [[x, 70], [x, 78]]] : [[[x, 26], [x, 78]]], ups = x === 132 ? [[132, 134], [132, 102]] : [[132, 134], [132, 124], [x, 124], [x, 102]];
+      down.forEach(a2 => ROAD(a2, true, dn ? c : mix(c, '#a9c8d8', .7))); ROAD(ups, true, up ? '#f6c64d' : mix('#f6c64d', '#a9c8d8', .7));
+      if (dn) down.forEach(a2 => PARCEL(a2, ramp01(p, .05, .4), mix(c, '#ffffff', .3)));
+      if (up) PARCEL(ups, ramp01(p, .45, .95), '#f6c64d');
+      R(x - 24, 4, 48, 21, mix(c, '#000000', .2)); R(x - 26, 2, 52, 3, mix(c, '#ffffff', .3)); text(n, Math.round(x - n.length * 2), 8, '#ffffff'); plate(m, x, 15);
+      R(x - 15, 78, 30, 20, '#ccd6de'); R(x - 13, 80, 26, 15, c); tick(x - 5, 83); R(x - 4, 98, 8, 2, '#98a8b8'); R(x - 8, 100, 16, 2, '#ccd6de'); });
+    R(16, 48, 84, 22, '#fff6e8'); for (let i = 0; i < 12; i++) R(16 + i * 7, 48, 7, 7, i % 2 ? '#ffffff' : '#2f7f3f'); R(20, 58, 76, 10, '#1f6b3f'); text('SOFTWARE MANAGER', 26, 60, '#ffffff');
+    R(96, 136, 72, 19, '#1b2433'); R(94, 134, 76, 3, '#f6c64d'); text('FLATHUB', 119, 143, '#ffffff');
+    g.restore(); }
 });
 
 // Three neighbouring plots, 240x160 each. Side by side they join into one garden: the Unix root and its sparks run across all three.
@@ -466,9 +514,10 @@ function animEnd(t) { g = end.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0)
   if (!calm.matches) { for (let i = 0; i < 3; i++) { const p = (t * .55 + i / 3) % 1, x = lerp(30, -8, p), y = lerp(-36, -26, p) - Math.sin(p * 3.14) * 34; if (p < .95) put(POPS[i], x - 8, y - 8); } for (let i = 0; i < 16; i++) { const p = (t * .09 + hash(i, 80)) % 1; R(-endN + ((hash(i, 81) * endN * 2 + t * 9) % (endN * 2)), -70 + p * 76, Math.sin(t * 3 + i) > 0 ? 3 : 1, 1, [LEAVES.debian, LEAF, LEAVES.arch, LEAVES.redhat][i % 4][4]); } } }
 $$('#work li').forEach(li => { const k = li.closest('[data-ready]').dataset.ready, c = canvas(17, 17); g = c.getContext('2d'); if (k === 'no') put(SEED, 4, 3); else { put(POPS[li.textContent.length % 6], 0, 0); if (k === 'half') { g.clearRect(0, 9, 17, 8); put(SEED, 4, 6); } } li.prepend(c); });
 io.observe(end); pics.forEach(c => io.observe(c));
+$$('[data-map]').forEach(b => b.addEventListener('click', () => { mapSel = b.dataset.map; mapUser = true; $$('[data-map]').forEach(o => o.setAttribute('aria-pressed', o === b)); const c = $('canvas[data-pic="appmap"]'); if (calm.matches && c) drawPic(c, 10); }));
 
 /* ---------- find a famous name on the tree ---------- */
-$$('[data-bud]').forEach(b => b.addEventListener('click', () => { bud = b.dataset.bud; budAt = performance.now() / 1000; const [, x, y, name] = BUDS[bud], l = labels.find(l => l.el.id === 'budname'); l.el.textContent = name; l.x = x; l.y = y - 14; l.a = [6.75, 7.4]; $$('[data-note]').forEach(p => p.hidden = p.dataset.note !== bud); $$('[data-bud]').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
+$$('[data-bud]').forEach(b => b.addEventListener('click', () => { bud = b.dataset.bud; budAt = performance.now() / 1000; const [, x, y, name] = BUDS[bud], l = labels.find(l => l.el.id === 'budname'); l.el.textContent = name; l.x = x; l.y = y - 14; l.a = [6.75, 7.4]; $$('[data-note]').forEach(p => p.hidden = p.dataset.note !== bud); $$('[data-bud]').forEach(o => o.setAttribute('aria-pressed', o === b)); refit(); }));
 
 /* ---------- Windows names and Mint names ---------- */
 const SIGN = { menu() { R(2, 1, 16, 16, '#1b2433'); [0, 1, 2, 3].forEach(i => { R(4, 3 + i * 3, 2, 2, ['#93cc52', '#f6c64d', '#f0605a', '#76c8e8'][i]); R(8, 3 + i * 3, 8, 2, '#8fa0a4'); }); },
@@ -552,8 +601,23 @@ $('#termform').addEventListener('submit', e => { e.preventDefault(); const i = $
 $$('[data-cmd]').forEach(b => b.addEventListener('click', () => { NEED[b.dataset.cmd]?.(); run(b.dataset.cmd); $$('[data-cmd]').forEach(o => o.setAttribute('aria-pressed', o === b)); })); run('ls');
 
 /* ---------- a kernel rolls along the top to show how far you are ---------- */
-const roll = $('#roll'); roll.width = 9; roll.height = 11; roll.getContext('2d').drawImage(ready(SEED), 0, 0); const track = () => { const p = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)); roll.style.transform = `translateX(${p * (innerWidth - 22)}px) rotate(${calm.matches ? 0 : Math.round(p * 48) * 45}deg)`; }; addEventListener('scroll', track, { passive: true });
-const snap = () => pics.forEach(c => { if (c.closest('.plots,.relay,.backup,.versus,.woes,.flat')) return; const dpr = devicePixelRatio || 1, w = c.parentElement.clientWidth, n = Math.floor(w * dpr / c.width); c.style.width = n * c.width > w * dpr * .8 || (n >= 1 && innerWidth >= 900) ? n * c.width / dpr + 'px' : '100%'; c.style.height = 'auto'; });
+const roll = $('#roll'); roll.width = 9; roll.height = 11; roll.getContext('2d').drawImage(ready(SEED), 0, 0);
+// Stop at each visible section link; hide the kernel when that link is inside a closed phone menu.
+const track = () => {
+  const max = document.documentElement.scrollHeight - innerHeight, visible = a => a.getClientRects().length && getComputedStyle(a).visibility === 'visible';
+  const targets = $$('#links a[href^="#"], .keep').map(a => { const el = document.getElementById(a.hash.slice(1)); if (!el) return null; const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; return { a, el, y: clamp(el.getBoundingClientRect().top + scrollY - margin, 0, max) }; }).filter(Boolean).sort((a, b) => a.y - b.y);
+  let current = targets.filter(t => t.y <= scrollY + 2).at(-1);
+  if (current) { current = targets.find(t => t.el === current.el && visible(t.a)); if (!current) { roll.style.visibility = 'hidden'; return; } }
+  roll.style.visibility = 'visible';
+  const stops = [{ y: 0, x: 0 }], seen = new Set(), nav = roll.offsetParent.getBoundingClientRect();
+  for (const t of targets) { if (seen.has(t.el)) continue; const link = targets.find(o => o.el === t.el && visible(o.a)); if (!link) continue; seen.add(t.el); const r = link.a.getBoundingClientRect(); stops.push({ y: t.y, x: r.left + r.width / 2 - nav.left - roll.offsetWidth / 2 }); }
+  stops.push({ y: max, x: innerWidth - roll.offsetWidth - 4 }); stops.sort((a, b) => a.y - b.y);
+  let i = stops.findIndex((s, i) => s.y <= scrollY && (stops[i + 1]?.y ?? max) >= scrollY); if (i < 0) i = stops.length - 2;
+  const a = stops[i], b = stops[i + 1] || a, p = a === b || a.y === b.y ? 0 : clamp((scrollY - a.y) / (b.y - a.y)), x = lerp(a.x, b.x, p), progress = max ? clamp(scrollY / max) : 0;
+  roll.style.transform = `translateX(${x}px) rotate(${calm.matches ? 0 : Math.round(progress * 48) * 45}deg)`;
+};
+addEventListener('scroll', track, { passive: true }); $('#links').addEventListener('toggle', track);
+const snap = () => pics.forEach(c => { if (c.closest('.plots,.relay,.backup,.versus,.woes,.flat,.freedoms,.tin-intro')) return; const dpr = devicePixelRatio || 1, w = c.parentElement.clientWidth, n = Math.floor(w * dpr / c.width); c.style.width = n * c.width > w * dpr * .8 || (n >= 1 && innerWidth >= 900) ? n * c.width / dpr + 'px' : '100%'; c.style.height = 'auto'; });
 
 const pause = $('#motion'); function setMotion() { const off = calm.matches; document.documentElement.classList.toggle('calm', off); $('span', pause).textContent = pause.title = off ? 'Play motion' : 'Pause motion'; seen.forEach(c => { if (c !== end) drawPic(c, 10); }); }
 pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; store.set(choice); setMotion(); track(); }); quiet.addEventListener('change', setMotion); setMotion();
@@ -561,7 +625,7 @@ pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; st
 $('#links').addEventListener('click', e => { if (e.target.closest('a')) $('#links').hidePopover?.(); });
 const send = $('#send'); if (navigator.share) { send.hidden = false; send.addEventListener('click', () => navigator.share({ title: document.title, url: location.href.split('#')[0] + '#start' }).catch(() => { /* closed without sending */ })); }
 
-const refit = () => { layout(); drawEnd(); snap(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
+const refit = () => { snap(); layout(); drawEnd(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
 openSide(location.hash);
  addEventListener('load', refit); document.fonts?.ready.then(refit); $$('.card img').forEach(i => i.addEventListener('load', refit));
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(stage);
