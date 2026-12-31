@@ -1,4 +1,4 @@
-# Switch to Linux
+# Intro to the Modern Internet
 
 Plain, friendly, pixel-art guides for people who know nothing about operating systems.
 Each pillar is a one-page scroll. Live at https://quartztester.github.io/switch-to-linux/.
@@ -7,10 +7,10 @@ Each pillar is a one-page scroll. Live at https://quartztester.github.io/switch-
 
 | # | Folder | Topic | Status |
 |---|--------|-------|--------|
-| 1 | [`linux-free-software/`](linux-free-software/) | Linux and free software | Live |
-| 2 | [`self-hosting-web/`](self-hosting-web/) | Self-hosting and the World Wide Web | Written |
-| 3 | [`privacy-internet/`](privacy-internet/) | Nonexistent privacy and the internet | Written |
-| 4 | [`fediverse/`](fediverse/) | The Fediverse and big tech's hold on our social lives | Written |
+| 1 | [`linux-free-software/`](linux-free-software/) | Linux and Free Software | Live |
+| 2 | [`self-hosting-web/`](self-hosting-web/) | Self-Hosting and the World Wide Web | Written |
+| 3 | [`privacy-internet/`](privacy-internet/) | Nonexistent Privacy and the Internet | Written |
+| 4 | [`fediverse/`](fediverse/) | The Fediverse and Big Tech's Hold on Our Social Lives | Written |
 
 ## Layout
 

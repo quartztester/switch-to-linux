@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Switch to Linux: plain picture guides for beginners</title>
-<meta name="description" content="Plain picture guides for beginners: switch from Windows to Linux, understand self-hosting, and take back control of your computer. No technical knowledge needed.">
+<title>Intro to the Modern Internet: picture guides for beginners</title>
+<meta name="description" content="Plain picture guides for beginners to Linux, self-hosting, online privacy and the Fediverse. Take back control of your computer and your life online. No technical knowledge needed.">
 <link rel="canonical" href="https://quartztester.github.io/switch-to-linux/">
 <meta name="theme-color" content="#0f1d33">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://quartztester.github.io/switch-to-linux/">
-<meta property="og:title" content="Switch to Linux: plain picture guides for beginners">
-<meta property="og:description" content="Plain picture guides for beginners: switch from Windows to Linux, understand self-hosting, and take back control of your computer. No technical knowledge needed.">
+<meta property="og:title" content="Intro to the Modern Internet: picture guides for beginners">
+<meta property="og:description" content="Plain picture guides for beginners to Linux, self-hosting, online privacy and the Fediverse. Take back control of your computer and your life online. No technical knowledge needed.">
 <meta property="og:image" content="https://quartztester.github.io/switch-to-linux/linux-free-software/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,26 +25,37 @@
 :root{--night:#0f1d33;--ink:#f7fbfa;--corn:#f6c64d;--mist:#a9dcea}
 body{margin:0;background:var(--night);color:var(--ink);font:400 18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
 h1{font:400 clamp(40px,6vw,64px)/1 "Jersey 10",sans-serif;color:var(--corn);margin:clamp(40px,8vw,90px) 0 8px}
-main{max-width:52em;margin:0 auto;padding:0 clamp(18px,5vw,48px) clamp(60px,10vw,120px)}
+main{max-width:52em;margin:0 auto;padding:0 clamp(18px,5vw,48px) 40px}
 p.lead{font-size:20px;max-width:36em}
 ol{list-style:none;padding:0;margin:36px 0 0}
 li{margin:0 0 14px}
-a{display:block;background:#1b2c48;color:var(--ink);text-decoration:none;padding:20px 24px;border-left:6px solid var(--corn)}
-a:hover,a:focus-visible{background:#25406a}
-a b{font-size:22px}
-a span{display:block;font-size:16px;color:var(--mist)}
+li a{display:flex;align-items:center;background:#1b2c48;color:var(--ink);text-decoration:none;border-left:6px solid var(--corn)}
+li a:hover,li a:focus-visible{background:#25406a}
+li a b{font-size:22px}
+li a div{flex:1;padding:20px 24px}
+li a span{display:block;font-size:16px;color:var(--mist)}
+/* Each picture is a strip of 16 frames, moved behind a window that is always as tall as its card. It plays once, for 4 seconds, then again while the card is hovered or focused. */
+li a i{flex:none;align-self:stretch;width:240px;min-height:150px;position:relative;overflow:hidden}
+li a img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-3.125%);image-rendering:pixelated}
+@media (max-width:640px){li a{display:block}li a i{display:block;width:100%;min-height:0;aspect-ratio:8/5}}
+@media (prefers-reduced-motion:no-preference){li a img{animation:film 4s steps(16,jump-none) 1}li a:hover img,li a:focus-visible img{animation:again 4s steps(16,jump-none) infinite}}
+@keyframes film{to{transform:translateX(-96.875%)}}
+@keyframes again{to{transform:translateX(-96.875%)}}
+footer{max-width:52em;margin:0 auto;padding:0 clamp(18px,5vw,48px) 48px}
+footer a{color:var(--corn)}
 </style>
 </head>
 <body>
 <main>
-<h1>Switch to Linux</h1>
+<h1>Intro to the Modern Internet</h1>
 <p class="lead">Plain, friendly guides. One page, one scroll, no technical knowledge needed.</p>
 <ol>
-<li><a href="linux-free-software/"><b>1. Linux and free software</b><span>So you want to switch to Linux? Welcome. What it is, what happens to your apps, games and files, and how to try it from a USB stick.</span></a></li>
-<li><a href="self-hosting-web/"><b>2. Self-hosting and the World Wide Web</b><span>One day: your own corner of the web. What the cloud really is, how an old laptop becomes a server, and what Docker and YunoHost are.</span></a></li>
-<li><a href="privacy-internet/"><b>3. Nonexistent privacy and the internet</b><span>The internet is a glass house. How websites follow you, what companies do with your habits, and how to hang some curtains.</span></a></li>
-<li><a href="fediverse/"><b>4. The Fediverse and big tech's hold on our social lives</b><span>Leave the big planet. How social media works when no single company owns it, what Mastodon, Pixelfed and Lemmy are, and how to join.</span></a></li>
+<li><a href="linux-free-software/"><div><b>1. Linux and Free Software</b><span>So you want to switch to Linux? Welcome. What it is, what happens to your apps, games and files, and how to try it from a USB stick.</span></div><i><img src="assets/linux-free-software.webp" alt="" width="3840" height="150"></i></a></li>
+<li><a href="self-hosting-web/"><div><b>2. Self-Hosting and the World Wide Web</b><span>One day: your own corner of the web. What the cloud really is, how an old laptop becomes a server, and what Docker and YunoHost are.</span></div><i><img src="assets/self-hosting-web.webp" alt="" width="3840" height="150"></i></a></li>
+<li><a href="privacy-internet/"><div><b>3. Nonexistent Privacy and the Internet</b><span>The internet is a glass house. How websites follow you, what companies do with your habits, and how to hang some curtains.</span></div><i><img src="assets/privacy-internet.webp" alt="" width="3840" height="150"></i></a></li>
+<li><a href="fediverse/"><div><b>4. The Fediverse and Big Tech's Hold on Our Social Lives</b><span>Leave the big planet. How social media works when no single company owns it, what Mastodon, Pixelfed and Lemmy are, and how to join.</span></div><i><img src="assets/fediverse.webp" alt="" width="3840" height="150"></i></a></li>
 </ol>
 </main>
+<footer><p>Inspired by <a href="https://pudding.cool/">The Pudding</a>, who tell stories with pictures you scroll through.</p></footer>
 </body>
 </html>

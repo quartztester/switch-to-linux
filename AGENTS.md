@@ -25,6 +25,7 @@ the owner asks.
 | Path | What it holds |
 |---|---|
 | `index.html` (root) | The hub page: links to the pillars, no JavaScript |
+| `assets/` (root) | One picture per card on the hub: 16 frames of 240 x 150 side by side, taken from the guide's opening scene every 250 ms at a 1366 x 768 window (1366 x 530 for pillar 4, so the whole planet fits). Lossless WebP. Take new ones when an opening scene changes |
 | `sitemap.xml` (root) | The finished pages, for search engines |
 | `README.md` (root) | The pillar list and the layout of the repository |
 | `fonts/` | Local fonts and their licenses, shared by every pillar (`../fonts/` from a pillar page) |
@@ -56,7 +57,7 @@ Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/`, pillar 3 is
   never say that Flock and web trackers are connected. Call the FTC cases settlements, and say "can" where the evidence is mixed.
   Sam never searches for the secret; companies guess it. Every real case links to its source in the text.
 - **Pillar 4 is a flight through space.** Scrolling moves nearer and farther. A solar system is one kind of activity, a planet a server (instance), its building the software,
-  a person an account, and a ship the client. The worn grey planet stands for the big platforms. Several names can do the same job, such as Lemmy and PieFed. There is no head office and no center. Don't use houses here. The start is nearly empty, and each step reveals one new thing.
+  a person an account, and a ship the client. The big worn planets are the big platforms, each in its own dirty color and sized by its number of people. Several names can do the same job, such as Lemmy and PieFed. There is no head office and no center. Don't use houses here. The start is nearly empty, and each step reveals one new thing.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.

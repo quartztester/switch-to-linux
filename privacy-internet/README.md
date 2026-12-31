@@ -1,4 +1,4 @@
-# Pillar 3: Nonexistent privacy and the internet
+# Pillar 3: Nonexistent Privacy and the Internet
 
 A one-page scroll about being followed online, told on a map seen from above. Pillars 1 and 2 are drawn from the side. Read [AGENTS.md](../AGENTS.md) first.
 
