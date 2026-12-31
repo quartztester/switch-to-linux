@@ -28,7 +28,7 @@ step 12 it follows one phone call, which is a web request, from Sam outside a bo
 | 15 | `cage` | Convenience is a soft chair in a cage. Freedom is a short climb, and you may stop on the first step |
 | 16 | `signs` | Eleven names in three colours: packing, control, all in one |
 | 17 | `plots` | A shared kitchen, a Docker box, a flat, a house (`data-pack`) |
-| 18 | `keepers` | Remote control (Dockge) or caretaker (YunoHost) |
+| 18 | `keepers` | Remote control (Dockge) or caretaker (YunoHost). The scaffolding holds the seven jobs that Docker boxes leave to you; the same list is ticked off on YunoHost's wall |
 | 19 | `pots` | Three boxes with a pot each, or one shared kitchen. An idea, not a measurement |
 | 20 | `village` | Many homes, one web |
 
@@ -77,6 +77,12 @@ The method of the pixelcore skill was used for the art: walls in courses, light 
 - A VPN sends its scrambled traffic over the internet: [WireGuard](https://www.wireguard.com/).
   Tailscale can connect homes that can't open a port: [connection types](https://tailscale.com/kb/1257/connection-types).
 - Containers share the core of the system, virtual machines don't: [Docker](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/).
+- YunoHost brings a tool for each of the seven jobs, checked 31 December 2026. [Overview](https://github.com/YunoHost/doc/blob/main/docs/admin/02.what_is_yunohost/index.mdx)
+  (backups, certificates, NGINX, fail2ban), [security](https://github.com/YunoHost/doc/blob/main/docs/admin/42.security.mdx) (automatic upgrades are an optional app),
+  [DNS](https://github.com/YunoHost/doc/blob/main/docs/admin/05.get_started/40.post_install/20.dns_config.mdx) (it suggests the settings; with your own domain you may have to enter them),
+  and a [scheduled check](https://github.com/YunoHost/yunohost/blob/HEAD/conf/yunohost/yunohost-diagnosis.timer).
+- Cosmos has a reverse proxy, automatic HTTPS, backups, monitoring, updates and its own protection, SmartShield, instead of fail2ban:
+  [its README](https://github.com/azukaar/Cosmos-Server#readme). We found nothing about setting up DNS for you, so the page says "most".
 - YunoHost's apps share one system, without Docker, partly to stay light: [what it is](https://github.com/YunoHost/doc/blob/main/docs/admin/02.what_is_yunohost/index.mdx).
 - Immich asks for 6 GB of memory, so it is a bad first app for an old computer: [requirements](https://docs.immich.app/install/requirements).
 - The internet joined many independent networks, with no global control: [Internet Society](https://www.internetsociety.org/internet/history-internet/brief-history-internet/).
