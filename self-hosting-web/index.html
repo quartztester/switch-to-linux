@@ -257,6 +257,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 @media (min-width:900px){.open .card p{max-width:min(23em,35vw)}}
 .card [aria-live]+p{margin-top:12px}
 @media (min-width:640px){.steps .versus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chores a{display:inline-block;min-height:24px}.chores{list-style:none;margin:10px 0 12px}.chores li{padding-left:14px;border-left:4px solid #7a4a12;font-size:17px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -280,9 +281,9 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <span class="label" data-at=".8 1.2" data-x="86" data-y="-134">A company</span>
       <span class="label hot" data-at=".8 1.2" data-x="-62" data-y="-112">Your computer</span>
       <span class="label hot" data-at=".8 1.2" data-x="112" data-y="-190">Your phone</span>
-      <span class="label hot" data-at="3.75 4.2" data-x="34" data-y="8">Ana's old laptop</span>
+      <span class="label hot" data-at="3.75 4.2" data-x="34" data-y="8">Anna's old laptop</span>
       <span class="label" data-at="5.8 6.2" data-x="612" data-y="14">Sam</span>
-      <span class="label hot" data-at="7.8 8.2" data-x="175" data-y="-124">Ana's router</span>
+      <span class="label hot" data-at="7.8 8.2" data-x="175" data-y="-124">Anna's router</span>
       <span class="label" data-at="8.8 9.25" data-x="-88" data-y="168">Receptionist</span>
       <span class="label" data-at="9.8 10.25" data-x="0" data-y="360">ID card</span>
       <span class="label" data-at="10.75 11.2" data-x="-196" data-y="-46">You, far away</span>
@@ -345,41 +346,41 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 
     <section class="step" id="yours"><noscript><img src="assets/still/step-6.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Your computer can do it too</h2>
-      <p>This is Ana's house. Ana put an old laptop in the corner and left it switched on. It keeps the family photos, and sends them when someone asks.</p>
-      <p>That old laptop is now a server. It runs Linux, a free system used instead of Windows, and it works while Ana sleeps.</p>
+      <p>This is Anna's house. Anna put an old laptop in the corner and left it switched on. It keeps the family photos, and sends them when someone asks.</p>
+      <p>That old laptop is now a server. It runs Linux, a free system used instead of Windows, and it works while Anna sleeps.</p>
     </div></section>
 
     <section class="step" id="address"><noscript><img src="assets/still/step-7.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Every home needs an address</h2>
-      <p>How does anyone find Ana's laptop? The way you find a house. A street address, such as 1234 Maple Drive, tells visitors where to go.</p>
-      <p>Ana's internet company gives this house an internet address too, made of numbers: 203.0.113.7. This is an <b>IP address</b>. Computers use it to reach each other, the way you use a phone number to call someone.</p>
+      <p>How does anyone find Anna's laptop? The way you find a house. A street address, such as 1234 Maple Drive, tells visitors where to go.</p>
+      <p>Anna's internet company gives this house an internet address too, made of numbers: 203.0.113.7. This is an <b>IP address</b>. Computers use it to reach each other, the way you use a phone number to call someone.</p>
     </div></section>
 
     <section class="step" id="visit"><noscript><img src="assets/still/step-8.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Visiting a website is like a phone call</h2>
-      <p>Sam is sitting outside a bookshop and wants to see Ana's photos. Sam types the name of Ana's website, <b>ana.example</b>, and the phone wants to call Ana's laptop to ask: “Please show me this page.”</p>
+      <p>Sam is sitting outside a bookshop and wants to see Anna's photos. Sam types the name of Anna's website, <b>anna.example</b>, and the phone wants to call Anna's laptop to ask: “Please show me this page.”</p>
       <p>But a call needs a number. Sam only typed a name.</p>
     </div></section>
 
     <section class="step"><noscript><img src="assets/still/step-9.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>First, look up the number</h2>
-      <p>So the phone first asks a phone book: “What is the number of ana.example?” The answer comes back: 203.0.113.7. Now the phone can call Ana's home directly. You never see this happen.</p>
-      <p>The internet's phone book is called <b>DNS</b>. A name in it, such as ana.example, is a <b>domain</b>. You usually rent one by the year.</p>
+      <p>So the phone first asks a phone book: “What is the number of anna.example?” The answer comes back: 203.0.113.7. Now the phone can call Anna's home directly. You never see this happen.</p>
+      <p>The internet's phone book is called <b>DNS</b>. A name in it, such as anna.example, is a <b>domain</b>. You usually rent one by the year.</p>
       <p class="roomy">The number of a home can change, like when you move. A small helper called <b>dynamic DNS</b> then corrects the phone book.</p>
     </div></section>
 
     <section class="step" id="line"><noscript><img src="assets/still/step-10.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>One number, many devices</h2>
-      <p>The call reaches Ana's <b>router</b>, the box that brings the internet into a home. Yours probably makes your Wi-Fi too.</p>
-      <p>Ana's laptop, phone and TV share one number, like the desks in an office. The router can't guess which one a caller wants, so it lets nobody in.</p>
-      <p>An office uses extensions. So do computers: Sam's phone asks for extension 443, the usual one for websites. Ana sets one rule: “443 goes to the laptop.” An extension is called a <b>port</b>, and the rule is <b>port forwarding</b>.</p>
+      <p>The call reaches Anna's <b>router</b>, the box that brings the internet into a home. Yours probably makes your Wi-Fi too.</p>
+      <p>Anna's laptop, phone and TV share one number, like the desks in an office. The router can't guess which one a caller wants, so it lets nobody in.</p>
+      <p>An office uses extensions. So do computers: Sam's phone asks for extension 443, the usual one for websites. Anna sets one rule: “443 goes to the laptop.” An extension is called a <b>port</b>, and the rule is <b>port forwarding</b>.</p>
     </div></section>
 
     <section class="step" id="desk"><noscript><img src="assets/still/step-11.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Someone picks up</h2>
-      <p>Ana's laptop has several apps, or programs: one for photos, one for files, one for films. So a receptionist answers, hears which name the caller asks for, and puts the call through.</p>
+      <p>Anna's laptop has several apps, or programs: one for photos, one for files, one for films. So a receptionist answers, hears which name the caller asks for, and puts the call through.</p>
       <p>The answer goes back to Sam the same way, and the page appears. This receptionist is a program with an odd name: a <b>reverse proxy</b>. Try it:</p>
-      <div class="pick" role="group" aria-label="Name the caller asks for"><button type="button" data-room="photos" aria-pressed="true">photos.ana.example</button><button type="button" data-room="files" aria-pressed="false">files.ana.example</button><button type="button" data-room="films" aria-pressed="false">films.ana.example</button></div>
+      <div class="pick" role="group" aria-label="Name the caller asks for"><button type="button" data-room="photos" aria-pressed="true">photos.anna.example</button><button type="button" data-room="files" aria-pressed="false">files.anna.example</button><button type="button" data-room="films" aria-pressed="false">films.anna.example</button></div>
       <div aria-live="polite">
         <p data-room="photos">Through to the photo app.</p>
         <p data-room="files" hidden>Through to the file app.</p>
@@ -390,7 +391,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
     <section class="step" id="private"><noscript><img src="assets/still/step-12.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Is anyone listening?</h2>
       <p>Sam's call passed through other people's computers on the way. With <b>HTTP</b>, they can listen in. With <b>HTTPS</b>, the call is scrambled: they can still see who you call, but not what you say. The S stands for secure.</p>
-      <p>And did Sam reach the real ana.example? The server proves it with a <b>certificate</b>, a kind of ID card for a website's name. Ana can get one for free. It doesn't prove that a website is honest.</p>
+      <p>And did Sam reach the real anna.example? The server proves it with a <b>certificate</b>, a kind of ID card for a website's name. Anna can get one for free. It doesn't prove that a website is honest.</p>
     </div></section>
 
     <section class="step long" id="away"><noscript><img src="assets/still/step-13.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -400,7 +401,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <div aria-live="polite">
         <p data-way="home" hidden><b>Start here.</b> On your own Wi-Fi, your phone reaches the laptop through your own router. The call never leaves the house.</p>
         <p data-way="tunnel"><b>For you and your family.</b> A <b>VPN</b> uses the ordinary internet, but scrambles the whole call. It works like a private line to your home, and only devices you approve can use it.</p>
-        <p data-way="gate" hidden><b>For everyone.</b> This is how Ana's website works: anyone may call. But some strangers look for a way in. Leave this for later.</p>
+        <p data-way="gate" hidden><b>For everyone.</b> This is how Anna's website works: anyone may call. But some strangers look for a way in. Leave this for later.</p>
       </div>
     </div></section>
 
@@ -441,8 +442,18 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 
     <section class="step"><noscript><img src="assets/still/step-18.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Remote control or caretaker?</h2>
-      <p>Somebody has to look after those apps. <b><a href="https://dockge.kuma.pet/">Dockge</a></b> and <b><a href="https://www.portainer.io/">Portainer</a></b> are remote controls for <a href="https://www.docker.com/">Docker</a> boxes: start, stop, update. You still choose and connect every box yourself.</p>
-      <p>An <b>all-in-one</b> is more like a caretaker. You pick an app, press Install, and most of the work is done for you. <a href="https://casaos.zimaspace.com/">CasaOS</a>, <a href="https://cosmos-cloud.io/">Cosmos</a> and <a href="https://runtipi.io/">Runtipi</a> use Docker boxes underneath. <b><a href="https://yunohost.org/">YunoHost</a></b> doesn't, and it also looks after logins, backups and calls.</p>
+      <p>Somebody has to look after those apps. <b><a href="https://dockge.kuma.pet/">Dockge</a></b> and <b><a href="https://www.portainer.io/">Portainer</a></b> are remote controls for <a href="https://www.docker.com/">Docker</a> boxes: start, stop, update. The scaffolding around the boxes is your job:</p>
+      <ul class="chores">
+        <li><b>Certificates:</b> the ID cards</li>
+        <li><b>Backups:</b> second copies</li>
+        <li><b>Security:</b> <a href="https://github.com/fail2ban/fail2ban">fail2ban</a> blocks password guessers</li>
+        <li><b>Upgrades:</b> new versions of everything</li>
+        <li><b>Reverse proxy:</b> the receptionist</li>
+        <li><b>DNS:</b> the phone book</li>
+        <li><b>Monitoring:</b> noticing what broke</li>
+      </ul>
+      <p>An <b>all-in-one</b> is more like a caretaker. <b><a href="https://yunohost.org/">YunoHost</a></b> and <b><a href="https://cosmos-cloud.io/">Cosmos</a></b> bring the tools for most of these jobs. You still press a button now and then, for example to upgrade.</p>
+      <p class="roomy"><a href="https://casaos.zimaspace.com/">CasaOS</a> and <a href="https://runtipi.io/">Runtipi</a> are all-in-ones too. Check which jobs they cover.</p>
     </div></section>
 
     <section class="step" id="yunohost"><noscript><img src="assets/still/step-19.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -468,7 +479,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
   <ol class="calmly">
     <li><b>Find a spare computer</b><p>An old Windows laptop or desktop that nobody needs. <a href="https://yunohost.org/">YunoHost</a> asks for at least 512 MB of memory and a 16 GB disk. Bigger apps need more. <strong>Everything on it will be erased.</strong></p></li>
     <li><b>Put YunoHost on it</b><p>YunoHost is a free system made for home servers. On another computer, you copy it to a USB stick. Then join the old computer to your router with a cable, and start it from that stick. The guide below shows how.</p></li>
-    <li><b>Give it a name</b><p>Open its page from another computer at home and answer the questions. A name such as ana.nohost.me is free.</p></li>
+    <li><b>Give it a name</b><p>Open its page from another computer at home and answer the questions. A name such as anna.nohost.me is free.</p></li>
     <li><b>Add one app</b><p>Only one, and a small one, such as notes or a calendar. Use it at home for a few weeks before you add the next.</p></li>
     <li><b>Make a backup</b><p>A backup is a second copy, on another disk. Then try to get a file back from it, so you know that it works.</p></li>
   </ol>
@@ -527,7 +538,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
   <div class="qa">
     <details><summary>Is Docker slow?</summary><p>No. Tests by IBM found that a box costs very little speed. The cost is in the extra kitchens. They take space on the disk, and memory when several run at once.</p></details>
     <details><summary>I set up port forwarding, but no call gets through. Why?</summary><p>Some internet companies give many homes one shared number, or block some extensions. Then port forwarding can't work. Some private lines, such as the VPN service <a href="https://tailscale.com/">Tailscale</a>, usually still do.</p></details>
-    <details><summary>Do I have to pay for a name?</summary><p>No. <a href="https://yunohost.org/">YunoHost</a> can give you a free one, such as ana.nohost.me. You can also rent one of your own, such as a .com name.</p></details>
+    <details><summary>Do I have to pay for a name?</summary><p>No. <a href="https://yunohost.org/">YunoHost</a> can give you a free one, such as anna.nohost.me. You can also rent one of your own, such as a .com name.</p></details>
     <details><summary>Can I host my own e-mail?</summary><p>You can, and <a href="https://yunohost.org/">YunoHost</a> includes it. But it is the hardest one. Many internet companies block the extension that mail uses. Leave it for last.</p></details>
     <details><summary>What if the power goes out?</summary><p>Then your server is off too, like everything else. A laptop has a small advantage: its battery, if it still works.</p></details>
     <details><summary>Must the server be at home?</summary><p>No. You can rent one in a company's building, called a VPS. You decide what runs on it, but it is somebody else's computer again.</p></details>
@@ -550,7 +561,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 
 <footer>
   <p class="big">Welcome home!</p>
-  <p>ana.example, 203.0.113.7 and 198.51.100.4 are reserved for examples, and 1234 Maple Drive is made up. They belong to nobody we know.</p>
+  <p>anna.example, 203.0.113.7 and 198.51.100.4 are reserved for examples, and 1234 Maple Drive is made up. They belong to nobody we know.</p>
   <p>Sources, checked 31 December 2026: YunoHost on <a href="https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer">what it needs</a>, <a href="https://doc.yunohost.org/en/admin/domains">names</a> and <a href="https://doc.yunohost.org/en/admin/get_started/post_install/port_forwarding">port forwarding</a>. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server">What is a web server?</a> and <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name">What is a domain name?</a> (MDN). When companies go wrong: <a href="https://www.aboutamazon.com/news/aws/aws-service-disruptions-outage-update">Amazon</a>, <a href="https://www.bbc.com/news/technology-47610936">Myspace</a> (BBC), <a href="https://www.engadget.com/2017/10/03/yahoo-2013-hack-three-billion">Yahoo</a> (Engadget), <a href="https://blog.google/products/photos/storage-changes/">Google Photos</a>, and <a href="https://policies.google.com/privacy">what Google collects</a>. How a visit works: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works">MDN</a>, <a href="https://www.techtarget.com/searchnetworking/definition/port">ports</a> (TechTarget), <a href="https://blog.apnic.net/2018/05/22/understanding-the-limitations-of-https/">what HTTPS hides</a> (APNIC), <a href="https://www.wireguard.com/">WireGuard</a> and <a href="https://tailscale.com/kb/1257/connection-types">Tailscale</a> on private lines, <a href="https://www.internetsociety.org/internet/history-internet/brief-history-internet/">how the internet was built</a>. <a href="https://docs.immich.app/install/requirements">What Immich needs</a>. <a href="https://letsencrypt.org/docs/faq/">Let's Encrypt</a>. <a href="https://docs.docker.com/get-started/docker-overview/">Docker</a>, <a href="https://docs.podman.io/en/latest/">Podman</a>, <a href="https://linuxcontainers.org/lxc/introduction/">LXC</a>, <a href="https://linuxcontainers.org/incus/introduction/">Incus</a>, <a href="https://docs.freebsd.org/en/books/handbook/jails/">FreeBSD jails</a>, <a href="https://www.proxmox.com/en/products/proxmox-virtual-environment/features">Proxmox</a>, <a href="https://github.com/louislam/dockge">Dockge</a>, <a href="https://github.com/portainer/portainer">Portainer</a>, <a href="https://github.com/IceWhaleTech/CasaOS">CasaOS</a>, <a href="https://github.com/azukaar/Cosmos-Server">Cosmos</a>, <a href="https://github.com/runtipi/runtipi">Runtipi</a>, <a href="https://github.com/getumbrel/umbrel">Umbrel</a>. <a href="https://www.read.seas.harvard.edu/~kohler/class/cs260r-s19/containerperf14.pdf">IBM's container tests</a> (PDF, 2014).</p>
 </footer>
 <script src="world.js" onerror="document.documentElement.className = ''"></script>
