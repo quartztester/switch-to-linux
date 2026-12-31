@@ -1,10 +1,13 @@
 # Guide for agents
 
-A one-page, pixel-art introduction to Linux for Windows users who know nothing about operating systems.
-Live at https://quartztester.github.io/switch-to-linux/.
+Plain, pixel-art, one-page-scroll guides for people who know nothing about operating systems.
+The repository holds several pillars; see [README.md](README.md). Pillar 1, `linux-free-software/`, is the live introduction
+to Linux for Windows users. Live at https://quartztester.github.io/switch-to-linux/ (the root is a hub page; pillar 1 is at
+`/linux-free-software/`).
 
-Read [README.md](README.md) first. It explains each scene, lists the checked facts with their sources, and records what was
-left out and why. This file only covers how to work here.
+The rules below apply to every pillar. Paths are given relative to a pillar folder unless they start at the repository root.
+For pillar 1 also read [linux-free-software/README.md](linux-free-software/README.md). It explains each scene, lists the
+checked facts with their sources, and records what was left out and why.
 
 ## Run it
 
@@ -12,7 +15,7 @@ left out and why. This file only covers how to work here.
 python -m http.server 8124 --bind 127.0.0.1
 ```
 
-Then open http://127.0.0.1:8124/. There is no build step, no dependency and no package manager. Keep it that way.
+Run it from the repository root. Then open http://127.0.0.1:8124/linux-free-software/ (the hub is at http://127.0.0.1:8124/). There is no build step, no dependency and no package manager. Keep it that way.
 
 **Pushing to `main` publishes the site.** GitHub Pages serves `main` from the root folder. Work on a branch, and push only when
 the owner asks.
@@ -21,12 +24,16 @@ the owner asks.
 
 | Path | What it holds |
 |---|---|
-| `index.html` | Every word, the layout and all CSS |
-| `world.js` | All the art and interaction, drawn in code on `<canvas>` |
-| `assets/still/` | The pictures shown when JavaScript is off |
-| `assets/desktops/`, `assets/*.webp` | Desktop screenshots, credited in `index.html` |
-| `assets/share.jpg` | Preview picture for shared links |
-| `fonts/` | Local fonts and their licenses |
+| `index.html` (root) | The hub page: links to the pillars, no JavaScript |
+| `README.md` (root) | The pillar list and the layout of the repository |
+| `fonts/` | Local fonts and their licenses, shared by every pillar (`../fonts/` from a pillar page) |
+| `<pillar>/index.html` | Every word, the layout and all CSS of that pillar |
+| `<pillar>/world.js` | All the art and interaction of that pillar, drawn in code on `<canvas>` |
+| `<pillar>/assets/still/` | The pictures shown when JavaScript is off |
+| `<pillar>/assets/` | Other pictures of that pillar, credited in its `index.html` |
+
+Pillar 1 is `linux-free-software/`; its scene guide is `linux-free-software/README.md`.
+`self-hosting-web/`, `privacy-internet/` and `fediverse/` are placeholders with a README only.
 
 ## Decisions the owner has made
 
