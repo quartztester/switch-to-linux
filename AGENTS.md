@@ -33,8 +33,7 @@ the owner asks.
 | `<pillar>/assets/still/` | The pictures shown when JavaScript is off |
 | `<pillar>/assets/` | Other pictures of that pillar, credited in its `index.html` |
 
-Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/` and pillar 3 is `privacy-internet/`. Each has a scene guide in its `README.md`.
-`fediverse/` is a placeholder: a README and a "coming next" page, which pillar 3 links to.
+Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/`, pillar 3 is `privacy-internet/` and pillar 4 is `fediverse/`. Each has a scene guide in its `README.md`.
 
 ## Decisions the owner has made
 
@@ -56,6 +55,8 @@ Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/` and pillar 3
   a fingerprint dents and stickers, the profile a diary, a VPN a tunnel, and privacy curtains in a glass house. Flock's cameras are the same idea in a real street;
   never say that Flock and web trackers are connected. Call the FTC cases settlements, and say "can" where the evidence is mixed.
   Sam never searches for the secret; companies guess it. Every real case links to its source in the text.
+- **Pillar 4 is a flight through space.** Scrolling moves nearer and farther. A solar system is one kind of activity, a planet a server (instance), its building the software,
+  a person an account, and a ship the client. The worn grey planet stands for the big platforms. Several names can do the same job, such as Lemmy and PieFed. There is no head office and no center. Don't use houses here. The start is nearly empty, and each step reveals one new thing.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
