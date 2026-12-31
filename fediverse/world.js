@@ -109,7 +109,7 @@ function ball(p, r) { const [crust, land, sea] = LOOK[p.k], big = p.big, o = p.s
   const n = noise(X * 2.6 + p.s * 7.3 + 20, Y * 3.4 + p.s * 3.1 + 20) * .7 + noise(X * 7 + p.s + 20, Y * 8 + 40) * .3;
   return n > .52 ? shade(land, v * .9 + (n - .52) * .5, i, j) : n > .49 ? land[0] : shade(sea, v * .9, i, j); }); }
 // While the page is moving, a big bitmap may come a moment later. Until then the caller shows something coarser.
-const soon = c => { if (!c.paint || calm.matches || c.width < 200) return ready(c); const i = unpainted.indexOf(c); if (i > 0) unpainted.unshift(...unpainted.splice(i, 1)); return null; };
+const soon = c => { if (!c.paint || calm.matches || c.width < 80) return ready(c); const i = unpainted.indexOf(c); if (i > 0) unpainted.unshift(...unpainted.splice(i, 1)); return null; };
 const balls = p => p.lod ||= (p.big && p !== GIANT ? [.25, .12] : [1, .5, .25, .12]).map(q => ({ q, c: ball(p, Math.max(3, Math.round(p.r * q))) }));
 
 /* ---------- buildings: one for each app. The slot shows what it was made for ---------- */
@@ -164,7 +164,7 @@ const badge = k => { const n = k + '~'; let c = sprites[n]; if (!c) { c = sprite
 /* ---------- camera: scrolling flies nearer and farther ---------- */
 // x and y: what the camera looks at. z: size, 1 is close. rot: how far Anna's planet has turned, so each step shows another side of it.
 const PAIR = { x: 952, y: -92, z: .52, rot: -1.26 }, WIDE = { x: 1420, y: -40, z: .18 };
-const SCENE = [{ x: 70, y: -70, z: .3 }, { x: 0, y: -388, z: 1 }, { x: 0, y: -388, z: 1 }, { x: -580, y: -165, z: .2 }, { x: 581, y: -684, z: .6 }, { x: 789, y: 3, z: 1, rot: 0 }, { x: 789, y: 3, z: 1, rot: -1.26 }, PAIR, { x: 960, y: -12, z: .42 }, { x: 1000, y: 0, z: .36 }, { x: 789, y: 3, z: .82, rot: -1.26 },
+const SCENE = [{ x: 70, y: -70, z: .3 }, { x: 0, y: -388, z: 1 }, { x: 0, y: -388, z: 1 }, { x: -580, y: -175, z: .2, span: [1900, 1660] }, { x: 581, y: -684, z: .6 }, { x: 789, y: 3, z: 1, rot: 0 }, { x: 789, y: 3, z: 1, rot: -1.26 }, PAIR, { x: 960, y: -12, z: .42 }, { x: 1000, y: 0, z: .36 }, { x: 789, y: 3, z: .82, rot: -1.26 },
   { x: 1750, y: -540, z: .4 }, { x: 1790, y: 420, z: .4 }, { x: 1060, y: 836, z: .4 }, WIDE, WIDE, { x: 1130, y: 60, z: .155 }, { x: 789, y: -51, z: 1, rot: -2.52 }, { x: 1255, y: -248, z: .64 }, PAIR, { x: 789, y: -35, z: 1, rot: -3.78 }, { x: 1000, y: 40, z: .155, rot: -5.02 }];
 const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 let W, H, vw, vh, dpr, px, wide, anchors, ends, focus, fits, visible = true;
@@ -189,7 +189,7 @@ function layout() {
   // The free space beside or above each card: its middle, and how much of the 290 x 270 scene fits in it.
   focus = []; fits = [];
   cards.forEach((c, i) => { const r = c.getBoundingClientRect(), a = wide ? [i ? 0 : r.width + vw * .05, nav, i ? vw - r.width - vw * .05 : vw, vh] : i ? [0, nav, vw, Math.max(nav + 120, cardTops[i])] : [0, cardTops[0] + r.height, vw, vh];
-    focus.push([(a[0] + a[2]) / 2 / px, (a[1] + a[3]) / 2 / px]); const fit = Math.min((a[2] - a[0]) / px / 290, (a[3] - a[1]) / px / 270); fits.push(fit > .92 ? 1 : Math.max(.3, fit)); });
+    focus.push([(a[0] + a[2]) / 2 / px, (a[1] + a[3]) / 2 / px]); const fit = Math.min((a[2] - a[0]) / px / 290, (a[3] - a[1]) / px / 270); const { span, z } = SCENE[i]; fits.push(span ? Math.min((a[2] - a[0]) / px / span[0], (a[3] - a[1]) / px / span[1]) / z : fit > .92 ? 1 : Math.max(.3, fit)); });
   W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
 }
 function readU() {
@@ -309,7 +309,7 @@ function draw(u, t) {
   labels.forEach(l => { const show = u >= l.a[0] && u <= l.a[1]; l.el.classList.toggle('on', show); if (!show) return; const hw = l.el.offsetWidth / 2, [x, y] = S(l.x, l.y), X = clamp(x * px, hw + 6, innerWidth - hw - 6); l.el.style.transform = `translate(${Math.round(X - hw)}px,${Math.round(y * px - 14)}px)`; });
 }
 // Sam's ship: where it is at each step, until it lands on Anna's planet at step 5.
-const PATH = [[430, -290], [330, -300], [290, -190], [420, -330], [590, -526], [789, -100]];
+const PATH = [[430, -290], [330, -300], [290, -190], [310, -400], [590, -526], [789, -100]];
 function voyage(u) { if (u > .9 && u < 2.15 || u > 4.95) return; const v = Math.max(u, 0), i = Math.min(4, Math.floor(v)), place = q => { const j = clamp(Math.floor(q), 0, 4), f = ease(clamp(q - j)); return [0, 1].map(n => lerp(PATH[j][n], PATH[j + 1][n], f)); }, p = place(v), a0 = place(Math.max(0, i + .45)), a1 = place(i + .55), f = v - i, fly = ramp01(f, .08, .3) * (1 - ramp01(f, .75, .95)), rest = u < .9 ? .85 : i >= 3 ? .35 : .6, k = Math.max(.62, Math.min(1, z)), [x, y] = S(...p);
   let turn = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) + Math.PI / 2; if (i === 4) turn = lerp(turn, 0, ramp01(f, .7, 1)); g.save(); g.globalAlpha = u < .9 ? clamp((.9 - u) * 5) : ramp01(u, 2.15, 2.3); g.translate(Math.round(x), Math.round(y + (calm.matches ? 0 : Math.sin(T * 1.6) * 2))); g.rotate(lerp(rest, turn, u < 1 ? 0 : fly)); g.scale(k, k); g.translate(0, 20); ship(true); g.restore(); }
 function scenes(u) {
@@ -340,7 +340,7 @@ const SIGN = {
   pen() { for (let i = 0; i < 11; i++) R(5 + i, 13 - i, 3, 3, i > 8 ? '#f0605a' : '#f6c64d'); R(3, 14, 3, 3, '#ffffff'); R(2, 17, 14, 1, '#98a8b8'); },
   day() { R(2, 3, 16, 14, '#ffffff'); R(2, 3, 16, 4, '#e0202c'); R(5, 1, 2, 4, '#98a8b8'); R(13, 1, 2, 4, '#98a8b8'); R(11, 11, 4, 4, '#f6c64d'); R(5, 9, 2, 2, '#98a8b8'); R(9, 9, 2, 2, '#98a8b8'); R(5, 13, 2, 2, '#98a8b8'); }
 };
-$$('[data-sign]').forEach(c => { g = c.getContext('2d'); SIGN[c.dataset.sign](); });
+$$('[data-sign]').forEach(c => { g = c.getContext('2d', { willReadFrequently: true }); SIGN[c.dataset.sign](); });
 
 /* ---------- buttons: what holds Sam, which border, which road ---------- */
 const picks = { hold: v => { hold = v; }, gate: v => { gate = v; }, cross: v => { cross = v; } };

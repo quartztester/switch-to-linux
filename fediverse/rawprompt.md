@@ -47,3 +47,7 @@ The introduction needs to be really simple and the beginning to see how user acc
 And also show like what the common alternative is so mastodon for twitter/x, peertube for youtube, ect. But I also need it to be clear that the same "function" could have different names like lemmy and piefed.
 
 Make the planet look degraded instead, but keep it a neutral color. I'd like to inclucde naming Reddit, Youtube, Facebook, Instagram, TikTok, Snapchat, Pinterest, Threads, X (Twitter), LinkedIn.
+
+(About the last step, "You don't have to burn the bridge":) Make this more negative, there was a whole movement on defederating from Meta. https://lemmy.world/post/1110170
+
+Also, have big planets to represent the other tech platforms in the beginning. I don't want them to look appealing but they should have their particular colors they should all only get one text box but an overview of all the big planets compared to the relative small size right now of the fediverse.
