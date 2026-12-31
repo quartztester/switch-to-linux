@@ -25,10 +25,10 @@ travels the whole way.
 6. **The roots.** "Where's my C: drive?" The Linux file system is also a tree with a root, so it is drawn as
    the roots of this one. Choose what you are looking for and its burrow lights up.
 7. **The popcorn bowl.** 100 kernels stand for 100 Windows games: about 90 pop, about 10 do not.
-8. **Where do my apps come from?** Two road maps side by side (`winmap`, `appmap`). Windows has the Microsoft Store and .exe
-   files from websites. The Linux picture is one map with a camera: Mint, Fedora and Arch each have their own warehouse and
-   package manager, Mint's road passes through the Software Manager shop, and shared Flathub feeds all three. It opens zoomed
-   into Mint and pulls back; buttons (Mint, Fedora, Arch, Flathub) steer the camera and light one road. There is no list of
+8. **Where do my apps come from?** Apps are gems. The mine holds raw code (code repositories), each distro's workshop cuts it
+   into a package, and a shop sells it. One map (`gems`) shows five workshops, three shops and three PCs; the buttons (Mint,
+   Ubuntu, Fedora) dim every other road (`LANES` and `SHOPS` in `world.js`). A gem in a case is a Flatpak or a Snap: it brings its
+   own parts. Four close-ups then compare a native package, Flathub, Snap and a file from a website. There is no list of
    apps by source: it is too nuanced and changes too often.
    Later, "Fill your basket" shows one shop with the same milk on both shelves: the Software
    Manager has Flathub built in, and offers a menu when an app comes from both.
@@ -41,8 +41,8 @@ travels the whole way.
 
 11. **Backups in red.** The red panel sits above the install steps. The Mac guide sorts Macs by chip, because that decides
    whether Linux runs at all. "Words you may overhear" shows start-up as a relay from GRUB to the desktop (`RELAY` in `world.js`).
-12. **Teaser: your own corner of the web.** Two pictures side by side: houses tied to one tower, and the same houses tied to
-   each other by a spider web (`web()` in `world.js`). Then the self-hosting buzzwords, one plain sentence each. It ends the story because it is for later.
+12. **Teaser: your own corner of the web** (`#selfhost`). One paragraph, one picture and a button to
+   [pillar 2](../self-hosting-web/), which now holds the self-hosting section. The picture is pillar 2's `web1.webp`.
 
 13. **Why free software matters** comes after the reader has Linux. Four cards in the old recipe-card slot explain running,
    studying and changing, sharing copies, and sharing changes. Source code is a recipe; the GPL protects the freedoms when
@@ -55,8 +55,14 @@ travels the whole way.
 15. **Side trips**: the Mac guide, "Words you may overhear" and the cousins are popups (`dialog.side`), so they don't break the
    story. Any link to one opens it. Without JavaScript they sit at the end of the page.
 
+16. **When something breaks** (`#fix`) sits between "Your first evening" and getting help. A shaft with four levels (`depths`) says
+   that the deeper you change the system, the more can fall on you; Timeshift is the rope. Then five calm steps, a red warning
+   about pasted commands, and answers by symptom. It is a disclosure, not a scare: it opens with "most days, things just work".
+17. **Why not Omarchy?** is a popup (`#omarchy`), linked from the Linux Mint step. It keeps apart what is checked (how it works, the
+   Docker flaw and its fix) and what a campaign says about people and money, which is always attributed to the campaign.
+
 **Page order**, one line of thought: what Linux is, its story, choosing a version and desktop, worries (C: drive, games, apps,
-names, surprises, terminal, questions), try it, get help, why free software matters, swap your apps, self-hosting, side trips.
+names, surprises, terminal, questions), try it, when something breaks, get help, why free software matters, swap your apps, self-hosting, side trips.
 
 ## Ideas backlog (add later, keep simple)
 
@@ -150,7 +156,34 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   repositories, rolling release, disk encryption and dual-boot traps. Left out as too deep: boot loaders,
   systemd, mirrors, window managers, the AUR.
 
+### Added 31 December 2026
+
+- Packages: "repository" is the word for both a store of source code and a server of finished packages
+  ([Ubuntu](https://documentation.ubuntu.com/project/how-ubuntu-is-made/concepts/package-archive/)). Flatpak apps bring or share runtimes, work on any distro, and see
+  only what they are granted ([Flatpak](https://docs.flatpak.org/en/latest/basic-concepts.html)). Anyone can run a Flatpak repository; Snap works with
+  one store, run by Canonical, over a protocol that is not open, and Mint blocks it
+  ([Mint user guide](https://linuxmint-user-guide.readthedocs.io/en/latest/snap.html)). Snaps are confined too ([Snapcraft](https://snapcraft.io/docs/explanation/security/snap-confinement/)).
+  An AppImage is one app in one file ([AppImage](https://docs.appimage.org/introduction/concepts.html)).
+- Shops: Ubuntu's App Center handles snaps and .deb packages, not Flatpaks ([OMG! Ubuntu](https://www.omgubuntu.co.uk/2026/03/ubuntu-app-center-deb-management), March 2026).
+  Fedora offers Flathub once third-party software is switched on ([Fedora](https://fedoraproject.org/wiki/Changes/UnfilteredFlathub)). That page is from 2022, so check it on a current Fedora.
+- Repairs: "Advanced options" in the start-up menu lists the installed kernels, left Shift shows the menu, and updates can bring regressions
+  ([Mint user guide](https://linuxmint-user-guide.readthedocs.io/en/latest/mintupdate.html)). Compatibility mode ([Mint](https://linuxmint-installation-guide.readthedocs.io/en/latest/boot_options.html)).
+  Windows can overwrite the boot order ([Mint](https://linuxmint-installation-guide.readthedocs.io/en/latest/multiboot.html)). Timeshift covers system files and restores from a live USB
+  ([Timeshift](https://github.com/linuxmint/timeshift)). System Information replaced System Reports in Mint 22.3 ([Mint](https://www.linuxmint.com/rel_zena_whatsnew.php)).
+  Mint now removes old kernels by itself ([August 2026](https://www.omgubuntu.co.uk/2026/08/linux-mint-deletes-old-kernels-automatically)), so the page says it "usually" keeps one.
+- Linux had 6.12% of desktop use in [StatCounter](https://gs.statcounter.com/os-market-share/desktop/worldwide), November 2026.
+- Omarchy: the default user was in the `docker` group, which gives root, until 4.0.1 on 25 August 2026
+  ([finder's report](https://0xcc.io/posts/omarchy-root-creds/), [release notes](https://github.com/omacom/omarchy/releases/tag/v4.0.1)). The firewall finding is from
+  [マリウス's review](https://xn--gckvb8fzb.com/a-word-on-omarchy/) of v3.0.2, which adds that v3.1.0 appears to fix it. "Everything happens via the keyboard" is from Omarchy's
+  [manual](https://github.com/omacom/omarchy/blob/quattro/manual/08-navigation.md). The political points are [Stop Omarchy](https://stopomarchy.org/)'s; its cited posts were not checked one by one.
+- infradragon's guide scores 27 distros. Mint: 5/5 for installing and for managing packages, 0/5 for how new its packages are. Its
+  screenshots state no license, so the page links to them and keeps its own freely licensed ones.
+- [The Linux Desktop Guide](https://thelinuxbook.com/) is "all rights reserved". Only ideas were used, in our own words.
+
 ## How this page is built
+
+- The mine, the shaft and the package close-ups follow the method of the [pixelcore](https://github.com/xikhar/pixelcore) skill: every surface has a material, a form and
+  computed light (`STUFF` and `lamplit` in `world.js`). Its WebGL engine is not used, because this page has no dependencies.
 
 - `index.html`: the words, layout and labels. `world.js`: all the art. `assets/`: desktop screenshots.
   No build step and no dependencies. Fonts are in `fonts/` with their licenses (SIL Open Font License). The page

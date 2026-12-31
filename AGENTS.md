@@ -25,6 +25,7 @@ the owner asks.
 | Path | What it holds |
 |---|---|
 | `index.html` (root) | The hub page: links to the pillars, no JavaScript |
+| `sitemap.xml` (root) | The finished pages, for search engines |
 | `README.md` (root) | The pillar list and the layout of the repository |
 | `fonts/` | Local fonts and their licenses, shared by every pillar (`../fonts/` from a pillar page) |
 | `<pillar>/index.html` | Every word, the layout and all CSS of that pillar |
@@ -32,8 +33,8 @@ the owner asks.
 | `<pillar>/assets/still/` | The pictures shown when JavaScript is off |
 | `<pillar>/assets/` | Other pictures of that pillar, credited in its `index.html` |
 
-Pillar 1 is `linux-free-software/`; its scene guide is `linux-free-software/README.md`.
-`self-hosting-web/`, `privacy-internet/` and `fediverse/` are placeholders with a README only.
+Pillar 1 is `linux-free-software/` and pillar 2 is `self-hosting-web/`. Each has a scene guide in its `README.md`.
+`privacy-internet/` is a placeholder: a README and a "coming next" page, which pillar 2 links to. `fediverse/` has a README only.
 
 ## Decisions the owner has made
 
@@ -43,6 +44,14 @@ Pillar 1 is `linux-free-software/`; its scene guide is `linux-free-software/READ
 - **Keep free software guidance concise and tied to switching.** Replace repeated explanations rather than adding parallel ones,
   and link to primary sources for detail. Mint is mostly free software but not FSF-endorsed as completely free; nonfree additions
   are okay when readers understand the distinction.
+- **Packages are gems:** mine, workshop, shop, you. Use those words, and draw a Flatpak or Snap as a gem in a case.
+- **We advise against Omarchy.** Reasons stay in its popup. Attribute claims about people to whoever makes them.
+- **Say that things can break,** calmly, and after saying that they mostly work.
+- **Use the pixelcore skill's method for graphics.** Its engine stays out of the page.
+- **Pillar 2 follows one phone call through one town.** A server is a café, an IP address a street address in numbers, DNS a phone book,
+  the router a switchboard, a port an extension, a reverse proxy a receptionist, HTTPS a scrambled call, a VPN a private line, an app's helper programs a kitchen.
+  Keep those pictures and don't mix in others. One picture means one thing: the café is only ever the server, so Sam sits outside a bookshop. Its reader is brand new to computers. The author prefers YunoHost; say that it is their
+  opinion, and be fair to Docker.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
@@ -50,19 +59,59 @@ Pillar 1 is `linux-free-software/`; its scene guide is `linux-free-software/READ
 - **Load nothing from other sites.** Fonts, scripts and pictures are local. Outside links are fine.
 - **It must work without JavaScript, by keyboard and on a phone.**
 
+## Required for every page
+
+The owner requires all three, for new pages and for every change to an old one. A page is not done until it passes.
+
+**1. Accessible: WCAG 2.2, level AA.** axe finds only part of the problems, so also check by hand:
+
+- A focused control is never hidden under the menu bar, going forwards with Tab and backwards with Shift+Tab (2.4.11).
+- Everything you can press is at least 24 by 24 pixels, except links inside a sentence (2.5.8).
+- Focus is easy to see on every background. `clip-path` cuts off outlines, so draw them inside the shape (2.4.7).
+- Text keeps a contrast of 4.5 to 1, also over the canvas, which axe can't measure (1.4.3).
+- Nothing is cut off or scrolls sideways at 320 pixels wide, at 200% zoom, or with wider text spacing (1.4.4, 1.4.10, 1.4.12).
+- Moving art has a pause button, and nothing flashes more than three times a second (2.2.2, 2.3.1).
+- Whatever a picture tells is also in the text or its description. Colour is never the only sign (1.1.1, 1.4.1).
+- One `h1`, headings in order, `lang` set, and a skip link when there is a menu.
+
+**2. Findable: SEO.**
+
+- A unique `<title>` and description in the words a beginner would search for.
+- A canonical address, Open Graph tags and a 1200 x 630 share picture.
+- Every word is in the HTML, not only drawn by the script.
+- Link the page from the hub and from a related pillar, and add it to `sitemap.xml`.
+- A page that isn't finished gets `noindex` and stays out of the sitemap.
+
+**3. Fast: Google PageSpeed.** Phones: 90 or more for speed and 100 for the other scores. Test locally with Lighthouse, and again at
+[PageSpeed Insights](https://pagespeed.web.dev/) after publishing. Preload only the fonts seen first, give pictures a width and height,
+load pictures below the fold lazily, and draw art only when it is near the screen.
+
 ## Writing
 
 - Use short sentences and everyday words. Be friendly, and never mock Windows users.
 - Check every fact against a primary source before you write it, then add it to "Verified facts" in the README with the date.
 - Facts that go out of date fastest: Linux Mint's version, Mac chip support, game anti-cheat, Epic and Fortnite on Linux,
   the number of apps on Flathub, and the kernel's size.
+- Link every project you name to its own website, or to its GitHub page if it has none. Link the first mention in each section,
+  popup and picker panel. Names inside buttons and headings stay plain, so link them in the text beside or below.
 - Do not copy text or pictures without a license that allows it. Credit pictures in `index.html`.
+
+### Required skills for text changes
+
+Before you change the words or the order of any page, load both skills. If one is missing, read it, then install it.
+
+1. [editor](https://github.com/danicat/speedgrapher/blob/HEAD/skills/editor/SKILL.md) first, for the order and flow of scenes:
+   `npx skills add danicat/speedgrapher --skill editor -a claude-code -g`
+2. [reader-expectations-prose](https://github.com/quarto-dev/q2/blob/HEAD/.claude/skills/reader-expectations-prose/SKILL.md) second, for
+   the wording: `npx skills add quarto-dev/q2 --skill reader-expectations-prose -a claude-code -g`
+
+Change `-a` if you are not Claude Code. This file wins if a skill disagrees with it. Fixing a typo or a dead link needs neither.
 
 ## Traps in the code
 
 - `world.js` is one classic script, so all top-level names share one scope. Search for a name before you add it.
 - Story steps are counted by position. `SCENE` in `world.js` and `data-at` on labels use those numbers. Adding a `.step` in
-  the middle shifts everything after it.
+  the middle shifts everything after it. In pillar 2, labels after step 4 count two lower; its README says why.
 - Pictures are functions in `PICS`, drawn by `<canvas data-pic="name">`. Small icons are in `SIGN`, used by `data-sign`.
 - Each `data-pic` canvas has a `<noscript>` image beside it with the same description. Change both descriptions together.
 - The pixel font has capitals, digits and a few symbols. It has no apostrophe. Characters it lacks are skipped silently.
@@ -77,7 +126,7 @@ Save a new still, or readers without JavaScript see the old one. Turn on reduced
 the browser console:
 
 ```js
-document.querySelector('canvas[data-pic="mintmap"]').toDataURL()
+document.querySelector('canvas[data-pic="gems"]').toDataURL()
 ```
 
 Save the result as lossless WebP at the same size in `assets/still/`. The `step-N.webp` files are screenshots of the story scenes
@@ -89,6 +138,7 @@ There is no test suite in this repository. Check these in a real browser:
 
 - [ ] `node --check world.js` passes and the console shows no errors.
 - [ ] Nothing scrolls sideways at 320, 390, 768, 1366 and 1920 pixels wide, or on a phone turned sideways.
+- [ ] Everything under "Required for every page" holds.
 - [ ] Tab reaches every control, focus is visible, and Escape closes the popups.
 - [ ] axe reports no violations, including with each popup open. Wait for colour fades to finish first.
 - [ ] With JavaScript off, every section still shows its words and pictures.
@@ -102,7 +152,7 @@ Ask a person to click it.
 
 ## Useful skills
 
-All optional. Read a skill before you install it, because it can tell an agent to run commands. Install into your home folder
+All optional, unlike the two under "Required skills for text changes". Read a skill before you install it, because it can tell an agent to run commands. Install into your home folder
 (`--global`) where you can. If a skill installs into the project, do not commit its files.
 
 | Skill | Use it for | Install |
