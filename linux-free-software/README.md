@@ -180,6 +180,10 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   screenshots state no license, so the page links to them and keeps its own freely licensed ones.
 - [The Linux Desktop Guide](https://thelinuxbook.com/) is "all rights reserved". Only ideas were used, in our own words.
 
+- Added 31 December 2026: Cinnamon is the edition Mint suggests when you are unsure, and Etcher writes the .iso file to the stick:
+  [editions](https://linuxmint-installation-guide.readthedocs.io/en/latest/choose.html), [the stick](https://linuxmint-installation-guide.readthedocs.io/en/latest/burn.html).
+  The BitLocker recovery key is at [aka.ms/myrecoverykey](https://support.microsoft.com/en-us/windows/find-your-bitlocker-recovery-key-6b71ad27-0b89-ea08-f143-056f5ab347d6) if it was saved to a Microsoft account.
+
 ## How this page is built
 
 - The mine, the shaft and the package close-ups follow the method of the [pixelcore](https://github.com/xikhar/pixelcore) skill: every surface has a material, a form and

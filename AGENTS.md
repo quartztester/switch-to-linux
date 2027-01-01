@@ -25,6 +25,7 @@ the owner asks.
 | Path | What it holds |
 |---|---|
 | `index.html` (root) | The hub page: links to the pillars, no JavaScript |
+| `assets/` (root) | One picture per card on the hub: 16 frames of 240 x 150 side by side, taken from the guide's opening scene every 250 ms at a 1366 x 768 window (1366 x 530 for pillar 4, so the whole planet fits). Lossless WebP. Take new ones when an opening scene changes |
 | `sitemap.xml` (root) | The finished pages, for search engines |
 | `README.md` (root) | The pillar list and the layout of the repository |
 | `fonts/` | Local fonts and their licenses, shared by every pillar (`../fonts/` from a pillar page) |
@@ -33,8 +34,7 @@ the owner asks.
 | `<pillar>/assets/still/` | The pictures shown when JavaScript is off |
 | `<pillar>/assets/` | Other pictures of that pillar, credited in its `index.html` |
 
-Pillar 1 is `linux-free-software/` and pillar 2 is `self-hosting-web/`. Each has a scene guide in its `README.md`.
-`privacy-internet/` is a placeholder: a README and a "coming next" page, which pillar 2 links to. `fediverse/` has a README only.
+Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/`, pillar 3 is `privacy-internet/` and pillar 4 is `fediverse/`. Each has a scene guide in its `README.md`.
 
 ## Decisions the owner has made
 
@@ -52,6 +52,12 @@ Pillar 1 is `linux-free-software/` and pillar 2 is `self-hosting-web/`. Each has
   the router a switchboard, a port an extension, a reverse proxy a receptionist, HTTPS a scrambled call, a VPN a private line, an app's helper programs a kitchen.
   Keep those pictures and don't mix in others. One picture means one thing: the café is only ever the server, so Sam sits outside a bookshop. Its reader is brand new to computers. The author prefers YunoHost; say that it is their
   opinion, and be fair to Docker.
+- **Pillar 3 follows one evening's drive.** It is a map seen from above, unlike pillars 1 and 2. The car is the browser, every building a website with its page on the roof, a tracker a tag stuck on the car, a tracking company a stranger in a coat,
+  a fingerprint dents and stickers, the profile a diary, a VPN a tunnel, and privacy curtains in a glass house. Flock's cameras are the same idea in a real street;
+  never say that Flock and web trackers are connected. Call the FTC cases settlements, and say "can" where the evidence is mixed.
+  Sam never searches for the secret; companies guess it. Every real case links to its source in the text.
+- **Pillar 4 is a flight through space.** Scrolling moves nearer and farther. A solar system is one kind of activity, a planet a server (instance), its building the software,
+  a person an account, and a ship the client. The big worn planets are the big platforms, each in its own dirty color and sized by its number of people. Several names can do the same job, such as Lemmy and PieFed. There is no head office and no center. Don't use houses here. The start is nearly empty, and each step reveals one new thing.
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
@@ -117,6 +123,9 @@ Change `-a` if you are not Claude Code. This file wins if a skill disagrees with
 - The pixel font has capitals, digits and a few symbols. It has no apostrophe. Characters it lacks are skipped silently.
 - `calm.matches` is true when motion is reduced or paused. Every animation needs a still state that makes sense on its own.
 - `snap()` sizes canvases to whole pixels. Sections that size their own canvases are listed in its skip rule.
+- On phones, the answers behind a card's buttons share one grid cell, so the card keeps its height and never slides over the picture.
+  The longest answer sets that height: keep answers about equally long, and look at the picture at 390 x 664.
+- The menu bar is fixed, so a page-overflow check misses it. Look at it at 360 pixels wide.
 - The phone layout query is in `index.html` and in `upright` in `world.js`. Change both.
 - Anything that needs the script has the class `live`.
 

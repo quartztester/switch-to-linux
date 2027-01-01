@@ -7,7 +7,7 @@ A one-page scroll about self-hosting, in the style of [pillar 1](../linux-free-s
 The author's own brief is in [rawprompt.md](rawprompt.md). The reader is brand new to computers, not only to Linux.
 
 The page is one small pixel-art town. The camera walks through it from night, through a storm, to a sunny morning. From step 8 to
-step 12 it follows one phone call, which is a web request, from Sam outside a bookshop to the right room inside Ana's laptop.
+step 12 it follows one phone call, which is a web request, from Sam outside a bookshop to the right room inside Anna's laptop.
 
 | Step | Scene (function in `world.js`) | What it stands for |
 |---|---|---|
@@ -16,10 +16,10 @@ step 12 it follows one phone call, which is a web request, from Sam outside a bo
 | 3 | `depot`, `graph` | The building goes bad. Four branches: it breaks, loses files, is robbed, changes the rules (`data-bad`). Links to pillar 3 |
 | 4 | `depot`, `PICS.web0`, `PICS.web1` | Two kinds of internet, side by side in a wide card: the need, before the how. It has no `step-4.webp`, because its pictures have their own stills |
 | 5 | `counter` | A server is a café: ask, and something is brought |
-| 6 | `home` | The front wall opens. Ana's old laptop works while Ana sleeps |
+| 6 | `home` | The front wall opens. Anna's old laptop works while Anna sleeps |
 | 7 | `address` | Two signs: 1234 Maple Drive, and the IP address 203.0.113.7 |
-| 8 | `friend`, `wires` | Sam asks for ana.example. The call leaves along the phone line |
-| 9 | `office`, `trip` | DNS is the phone book. The number goes back to Sam, who then calls Ana. The book never passes the call on |
+| 8 | `friend`, `wires` | Sam asks for anna.example. The call leaves along the phone line |
+| 9 | `office`, `trip` | DNS is the phone book. The number goes back to Sam, who then calls Anna. The book never passes the call on |
 | 10 | `board` | The router is a switchboard. Port forwarding is one cable from extension 443 to the laptop |
 | 11 | `hall` | A reverse proxy is a receptionist. Three buttons pick the room (`data-room`), and the answer goes back |
 | 12 | `vault` | Along the way: HTTP can be overheard, HTTPS is scrambled, a certificate is an ID card for a name |
@@ -47,6 +47,8 @@ The method of the pixelcore skill was used for the art: walls in courses, light 
 
 - YunoHost needs 512 MB of memory and 16 GB of disk, and its installer erases the disk:
   [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
+- YunoHost recommends Etcher for the stick. Its page opens at `https://yunohost.local` on most home networks, not all, and the first visit
+  brings a certificate warning: [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
 - YunoHost is a system based on Debian with more than 500 apps, backups, one login, NGINX and Let's Encrypt:
   [what it is](https://github.com/YunoHost/doc/blob/main/docs/admin/02.what_is_yunohost/index.mdx).
 - It offers free names under nohost.me, noho.st and ynh.fr, with dynamic DNS: [domains](https://doc.yunohost.org/en/admin/domains).

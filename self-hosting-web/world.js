@@ -90,7 +90,7 @@ const person = (x, y, shirt, hair, skin, sit) => { x = Math.round(x); y = Math.r
 const handheld = (x, y, c = '#bdeef6') => { R(x, y, 6, 9, '#1b2433'); R(x + 1, y + 1, 4, 6, c); };
 FONT['?'] = '71202'; FONT['#'] = 57575;
 // A call is a speech bubble that says what it wants. Green with a lock: private. Gray: a stranger.
-const call = (x, y, s = 'ANA?', c = '#ffe894') => { const w = s.length * 4 + 5; x = Math.round(x - w / 2); y = Math.round(y) - 6; R(x - 1, y, w + 2, 11, '#0d1220'); R(x, y - 1, w, 13, '#0d1220'); R(x, y, w, 11, c); R(x, y, w, 1, mix(c, '#ffffff', .6)); R(x + 4, y + 11, 5, 2, '#0d1220'); R(x + 5, y + 11, 3, 1, c); text(s, x + 3, y + 3, '#0f1d33'); };
+const call = (x, y, s = 'ANNA?', c = '#ffe894') => { const w = s.length * 4 + 5; x = Math.round(x - w / 2); y = Math.round(y) - 6; R(x - 1, y, w + 2, 11, '#0d1220'); R(x, y - 1, w, 13, '#0d1220'); R(x, y, w, 11, c); R(x, y, w, 1, mix(c, '#ffffff', .6)); R(x + 4, y + 11, 5, 2, '#0d1220'); R(x + 5, y + 11, 3, 1, c); text(s, x + 3, y + 3, '#0f1d33'); };
 const OK = '#93cc52', ODD = '#8a93a6';
 const phone = (x, y, c = '#cf3a3f') => { R(x - 8, y - 7, 16, 7, c); R(x - 8, y - 7, 16, 1, mix(c, '#ffffff', .4)); R(x - 9, y - 12, 18, 3, mix(c, '#000000', .25)); R(x - 10, y - 11, 5, 4, c); R(x + 5, y - 11, 5, 4, c); disc(x, y - 4, 2, 2, '#ffffff'); };
 const pole = (x, h = 92) => { R(x - 2, -h, 4, h + 2, WOOD[1]); R(x - 2, -h, 1, h + 2, WOOD[3]); R(x - 10, -h + 6, 20, 3, WOOD[2]); [-9, 7].forEach(a => R(x + a, -h + 3, 2, 3, '#ccd6de')); };
@@ -163,7 +163,7 @@ function friend(u) { const X = 640; contact(X - 20, 0, 126); put(BISTRO, X - 14,
 const OFFICE = wall(170, 90, TEAL, 7, 24, [[85, 14, 92, .72]], .16);
 function office(u) { const X = 400; contact(X - 90, 0, 180); put(OFFICE, X - 85, -90); R(X - 90, -96, 180, 7, WOOD[2]); R(X - 90, -96, 180, 1, WOOD[4]); R(X - 90, -90, 4, 90, WOOD[1]); R(X + 86, -90, 4, 90, WOOD[1]); plate('THE PHONE BOOK', X, -108, '#1f5f5a'); lamp(X, -76);
   R(X - 78, -74, 58, 44, WOOD[0]); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { R(X - 76 + i * 9, -72 + j * 10, 8, 8, WOOD[2]); R(X - 76 + i * 9, -72 + j * 10, 8, 2, WOOD[1]); if (hash(i, j + 40) > .3) R(X - 75 + i * 9, -68 + j * 10, 6, 4, ['#fff6e8', '#bdeef6', '#ffd9cf'][Math.floor(hash(j, i) * 3)]); }
-  R(X + 16, -76, 64, 46, WOOD[4]); R(X + 18, -74, 60, 42, '#fff6e8'); const hit = u > 6.8; [['BEN.EXAMPLE', '198.51.100.4'], ['ANA.EXAMPLE', '203.0.113.7']].forEach(([a, b], i) => { const y = -71 + i * 19; if (i && hit) R(X + 19, y - 1, 58, 18, '#f6c64d'); text(a, X + 22, y + 1, i ? '#0f1d33' : '#8a7f70'); text('>', X + 22, y + 9, i ? '#b3202a' : '#b9af98'); text(b, X + 28, y + 9, i ? '#0f1d33' : '#8a7f70'); });
+  R(X + 16, -76, 64, 46, WOOD[4]); R(X + 18, -74, 60, 42, '#fff6e8'); const hit = u > 6.8; [['BEN.EXAMPLE', '198.51.100.4'], ['ANNA.EXAMPLE', '203.0.113.7']].forEach(([a, b], i) => { const y = -71 + i * 19; if (i && hit) R(X + 19, y - 1, 58, 18, '#f6c64d'); text(a, X + 22, y + 1, i ? '#0f1d33' : '#8a7f70'); text('>', X + 22, y + 9, i ? '#b3202a' : '#b9af98'); text(b, X + 28, y + 9, i ? '#0f1d33' : '#8a7f70'); });
   tux(X - 2, -10, T, true); R(X - 80, -24, 160, 24, WOOD[2]); for (let i = 0; i < 8; i++) { R(X - 77 + i * 20, -20, 15, 16, WOOD[1]); R(X - 77 + i * 20, -20, 15, 1, WOOD[3]); } R(X - 84, -27, 168, 4, WOOD[4]); R(X - 84, -27, 168, 1, '#efc584'); }
 
 /* ---------- 8: the router is a switchboard ---------- */
@@ -194,8 +194,8 @@ function hall(u) { tube([[34, 8], [34, 84], [-96, 84], [-96, 126]]); R(-129, 118
 const VAULT = wall(250, 108, TEAL, 9, 24, [[60, 30, 74, .5], [125, 24, 64, .5], [196, 30, 74, .55]], .14);
 const peek = (x, y, ok) => { [0, 13].forEach(a => { disc(x + a, y, 5, 5, '#ffffff'); const dx = calm.matches ? 1 : Math.round(Math.sin(T * 1.5) * 2); disc(x + a + dx, y + 1, 2, 2, '#b3202a'); if (!ok) R(x + a - 5, y - 5, 10, 4, '#33415a'); }); };
 function vault() { R(-129, 288, 258, 116, '#0d1220'); put(VAULT, -125, 292); R(-125, 392, 250, 8, WOOD[1]); R(-125, 392, 250, 1, WOOD[3]); [-28, 28].forEach(x => lamp(x, 304)); plate('ALONG THE WAY', 0, 290, '#0f1d33');
-  R(-112, 366, 224, 4, WOOD[4]); R(-112, 366, 224, 1, '#efc584'); [-104, 98].forEach(x => R(x, 370, 6, 22, WOOD[2])); R(-108, 321, 76, 31, '#0d1220'); R(-107, 322, 74, 29, '#fff6e8'); R(-107, 322, 74, 1, '#ffffff'); R(-74, 351, 6, 3, '#fff6e8'); ['HI ANA', 'MY PASSWORD', 'IS CAT123'].forEach((s, i) => text(s, -103, 325 + i * 9, '#0f1d33')); phone(-70, 366); peek(-77, 312, true); plate('HTTP', -70, 378, '#7a2a35');
-  R(-20, 316, 40, 34, '#f6c64d'); R(-18, 318, 36, 30, '#fff6e8'); text('ANA', -6, 322, '#0f1d33'); R(-12, 330, 24, 1, '#98a8b8'); R(-12, 333, 18, 1, '#98a8b8'); disc(8, 341, 5, 5, '#b3202a'); R(5, 345, 2, 6, '#b3202a'); R(9, 345, 2, 6, '#b3202a'); tick(-13, 336, '#1f6b41');
+  R(-112, 366, 224, 4, WOOD[4]); R(-112, 366, 224, 1, '#efc584'); [-104, 98].forEach(x => R(x, 370, 6, 22, WOOD[2])); R(-108, 321, 76, 31, '#0d1220'); R(-107, 322, 74, 29, '#fff6e8'); R(-107, 322, 74, 1, '#ffffff'); R(-74, 351, 6, 3, '#fff6e8'); ['HI ANNA', 'MY PASSWORD', 'IS CAT123'].forEach((s, i) => text(s, -103, 325 + i * 9, '#0f1d33')); phone(-70, 366); peek(-77, 312, true); plate('HTTP', -70, 378, '#7a2a35');
+  R(-20, 316, 40, 34, '#f6c64d'); R(-18, 318, 36, 30, '#fff6e8'); text('ANNA', -8, 322, '#0f1d33'); R(-12, 330, 24, 1, '#98a8b8'); R(-12, 333, 18, 1, '#98a8b8'); disc(8, 341, 5, 5, '#b3202a'); R(5, 345, 2, 6, '#b3202a'); R(9, 345, 2, 6, '#b3202a'); tick(-13, 336, '#1f6b41');
   R(34, 321, 76, 31, '#0d1220'); R(35, 322, 74, 29, '#d2ec7c'); R(35, 322, 74, 1, '#ffffff'); R(68, 351, 6, 3, '#d2ec7c'); ['#K9 X2', 'Q7#4Z W#8 J', '5T #R3 V'].forEach((s, i) => text(s, 39, 325 + i * 9, '#2f7f3f')); R(94, 339, 11, 9, '#1f6b41'); R(96, 334, 2, 5, '#1f6b41'); R(101, 334, 2, 5, '#1f6b41'); R(96, 333, 7, 2, '#1f6b41'); R(99, 342, 1, 3, '#ffffff'); phone(72, 366, '#2f7f3f'); peek(65, 312, false); plate('HTTPS', 72, 378, '#1f6b41'); }
 
 /* ---------- 11: the soft cage and the short climb ---------- */
@@ -242,9 +242,9 @@ function village() { const X = 2700, top = COT.map(c => [X + c.x, -c.h - c.w * .
   COT.forEach(({ x, w, h, c, s }, k) => { const L = X + x - w / 2; contact(L - 2, 0, w + 4); put(s, L, -h + 1); for (let i = 0; i < w * .5; i++) R(L - 4 + i, -h - i, w + 8 - i * 2, 1, i % 5 ? c : mix(c, '#ffffff', .3)); R(X + x - 1, -h - w * .5 - 6, 2, 7, '#1b2433'); R(L + 5, -h + 8, 9, 9, '#1b2433'); R(L + 6, -h + 9, 7, 7, '#ffe894'); R(L + 7, -h + 11, 5, 3, '#16355c'); R(L + 8, -h + 12, 2, 1, '#93cc52'); R(L + 6, -h + 14, 7, 1, '#66758a'); R(L + w - 14, -17, 9, 18, WOOD[1]); R(L + w - 13, -16, 7, 17, mix(c, '#1b2433', .3)); disc(L + 9, -4, 1, 1, '#57a644'); }); tux(X + 32, 4, T, true); person(X - 96, 3, '#3a9cd0', '#7a3d12', '#8a5a3c'); person(X + 94, 3, '#e8762a', '#2a1a14', '#e8b98a'); }
 
 /* ---------- the call travels from Sam to the right room ---------- */
-// Sam asks the phone book, gets the number back, and only then calls Ana. The book never passes the call on.
+// Sam asks the phone book, gets the number back, and only then calls Anna. The book never passes the call on.
 const TRIP = [[5.8, 626, -34], [6, 600, -56], [6.2, 548, -92], [6.45, 488, -104], [6.8, 420, -50], [7, 376, -46], [7.08, 376, -46], [7.2, 488, -104], [7.26, 548, -92], [7.34, 610, -50], [7.4, 548, -92], [7.46, 488, -104], [7.62, 312, -102], [7.7, 282, -92], [7.86, 235, -96], [8, 235, -58], [8.25, 127, -28], [8.45, 98, -92], [8.6, 58, -66], [8.7, 34, -34], [8.78, 34, 84], [8.86, -96, 84], [8.93, -60, 182]];
-function trip(u) { if (u < TRIP[0][0] || u >= 8.93) return; const i = TRIP.findIndex(([a]) => a > u), [a, x0, y0] = TRIP[i - 1], [b, x1, y1] = TRIP[i], f = (u - a) / (b - a), x = lerp(x0, x1, f), y = lerp(y0, y1, f) + (calm.matches ? 0 : Math.round(Math.sin(T * 2.4))), back = u > 7.04 && u < 7.34 || !calm.matches && u > 6.97 && u <= 7.04 && T % 3 > 1.5; glow(x, y, 20, '#6a4a1a', .8); call(x, y, back ? '203.0.113.7' : 'ANA?', back ? OK : undefined); }
+function trip(u) { if (u < TRIP[0][0] || u >= 8.93) return; const i = TRIP.findIndex(([a]) => a > u), [a, x0, y0] = TRIP[i - 1], [b, x1, y1] = TRIP[i], f = (u - a) / (b - a), x = lerp(x0, x1, f), y = lerp(y0, y1, f) + (calm.matches ? 0 : Math.round(Math.sin(T * 2.4))), back = u > 7.04 && u < 7.34 || !calm.matches && u > 6.97 && u <= 7.04 && T % 3 > 1.5; glow(x, y, 20, '#6a4a1a', .8); call(x, y, back ? '203.0.113.7' : 'ANNA?', back ? OK : undefined); }
 
 /* ---------- 0 and 1: the world wide web, over the roof ---------- */
 const WEB = [0, -192], spot = (i, r) => { const a = i / 9 * 6.2832 - 1.57; return [WEB[0] + Math.cos(a) * 118 * r, WEB[1] + Math.sin(a) * 66 * r]; }, RINGS = [1, .68, .36];
@@ -316,7 +316,7 @@ function layout() {
     cardTops.push(startTop); anchors.push(start); ends.push(end);
     step.style.scrollMarginTop = `${stepTop - start}px`;
   });
-  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
+  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : Math.max(H * .77, (r.bottom + scrollY + 115) / px); } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
 }
 function readU() {
   const s = scrollY;
