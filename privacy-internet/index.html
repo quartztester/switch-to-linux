@@ -138,8 +138,10 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   .ways,.links{grid-template-columns:minmax(0,1fr)}
   .qa{columns:1}
 }
-@media (max-width:359px){
+@media (max-width:379px){
   nav a.keep:not(.brand){display:none}
+}
+@media (max-width:359px){
   .brand{font-size:27px}
 }
 /* the story: card under the picture on an upright screen, beside it on a wide one. world.js asks the same question */
@@ -157,7 +159,6 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   h1{font-size:clamp(48px,14.5vw,96px);margin-bottom:12px}
   .go{margin-top:18px}
   .label{font-size:19px;padding:2px 7px 4px}
-  .roomy{display:none}
   .step .card p{font-size:16px;line-height:1.4}
   .step.open .card p{font-size:18px}
   .pick{gap:6px;margin:12px 0}
@@ -218,7 +219,6 @@ html:not(.js) :is(.live,#view,canvas,.pick){display:none!important}
 html:not(.js) .steps{margin:0}
 html:not(.js) .step{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);padding:44px var(--edge)}
 html:not(.js) .step.open{padding-top:90px;grid-template-columns:auto minmax(0,1fr)}
-html:not(.js) .roomy{display:inline}
 html:not(.js) .card>[aria-live]{margin-top:18px}
 html:not(.js) .step.open .card{order:-1;width:min(560px,46vw)}
 html:not(.js) .step.open h1{font-size:clamp(56px,6vw,110px)}
@@ -236,7 +236,7 @@ html:not(.js) .step img{display:block;width:100%;height:auto}
 #more{background:#f6c64d}
 .qa{margin-top:24px}
 #help{padding-bottom:clamp(76px,10vw,150px)}
-html:not(.js) .card :is([data-stop],[data-ploy],[data-fix],[data-myth])[hidden]{display:block!important}html:not(.js) .card .roomy{display:block}html:not(.js) .card [aria-live] p+p{margin-top:10px}
+html:not(.js) .card :is([data-stop],[data-ploy],[data-fix],[data-myth])[hidden]{display:block!important}html:not(.js) .card [aria-live] p+p{margin-top:10px}
 .gadgets h3{color:var(--corn)}.gadgets ul{list-style:none}.gadgets li{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:9px 0}.gadgets canvas{width:40px;height:36px}html:not(.js) .gadgets li{grid-template-columns:1fr}.gadgets b{display:block;font-size:20px}
 @media (min-width:900px){.open .card p{max-width:min(23em,35vw)}}
 .key{list-style:none;margin:14px 0}.key li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:7px 0}.key canvas{width:40px;height:36px}.card .key p{margin:0}html:not(.js) .key li{grid-template-columns:1fr}
@@ -247,6 +247,14 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 .plain{list-style:none;max-width:44em}.plain li{padding:7px 0}#deep h3{margin:26px 0 8px}
 html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour p+p{margin-top:14px}
 .card [aria-live]+p{margin-top:12px}
+.learned{margin-top:28px;max-width:44em}
+/* A tall card still leaves a clear look at the picture before it arrives. Answers share one cell, so picking one never moves the card off the picture. */
+@media (max-width:639px),(max-width:899px) and (orientation:portrait){
+  .js .step:not(.open){padding-top:60svh}
+  .js .card [aria-live]{display:grid}
+  .js .card [aria-live]>*{grid-area:1/1;margin-top:0!important}
+  .js .card [aria-live]>[hidden]{display:block!important;visibility:hidden}
+}
 </style>
 
 </head>
@@ -282,7 +290,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
     <section class="step open" id="top"><noscript><img src="assets/still/step-0.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h1>The internet is a glass house</h1>
       <p>You close the curtains at home. Online, there are none. Companies you have never heard of can watch what you read, buy and worry about.</p>
-      <p class="roomy">This page shows how they do it, what they want, and how to hang some curtains. You don't need to know anything about computers.</p>
+      <p>Here is how they do it, and how to hang some curtains. You don't need to know anything about computers.</p>
       <a class="go live" href="#drive">Follow Sam for one evening</a>
     </div></section>
 
@@ -313,7 +321,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
         <p data-stop="news" hidden><b>Like your newspaper's website.</b> They learn what Sam thinks about: which stories Sam opens, and which ones Sam reads to the end.</p>
         <p data-stop="health" hidden><b>Like a website for therapy.</b> <a href="https://www.betterhelp.com/">BetterHelp</a> gave e-mail addresses and health answers to Facebook, Snapchat and others for advertising, <a href="https://www.ftc.gov/news-events/news/press-releases/2023/07/ftc-gives-final-approval-order-banning-betterhelp-sharing-sensitive-health-data-advertising">said the FTC</a>, the US consumer watchdog. BetterHelp agreed to pay $7.8 million.</p>
       </div>
-      <p class="roomy">How many tags? <a href="https://www.ghostery.com/whotracksme">Ghostery</a>, which makes a tracker blocker, counts five trackers on an average website.</p>
+      <p><a href="https://www.ghostery.com/whotracksme">Ghostery</a>, which makes a tracker blocker, counts five tags on an average website.</p>
     </div></section>
 
     <section class="step" id="cameras"><noscript><img src="assets/still/step-4.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -334,17 +342,17 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
       <p>Suppose Sam pulls off every tag. Trackers can still recognize the car by its dents and stickers.</p>
       <p>Your browser has those too: the size of your screen, your time zone, your language, the letter styles on your computer. Each one is common. All of them together can point to you. This is called a <b>fingerprint</b>.</p>
       <p class="real"><b>On your screen:</b> you delete all your cookies, and the ads can still know you. <a href="https://engineering.tamu.edu/news/2025/06/websites-are-tracking-you-via-browser-fingerprinting.html">Researchers caught it happening</a>.</p>
-      <p class="roomy">See your own at <a href="https://coveryourtracks.eff.org/">Cover Your Tracks</a>, a free test.</p>
+      <p>See your own at <a href="https://coveryourtracks.eff.org/">Cover Your Tracks</a>, a free test.</p>
     </div></section>
 
     <section class="step" id="diary"><noscript><img src="assets/still/step-7.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>A diary Sam never wrote</h2>
-      <p>Lotion without perfume. Food tips. “Why am I so tired?” Videos at ten to midnight. <b>Sam never typed the word “pregnant”. They worked it out.</b></p>
+      <p>Lotion without perfume. Food tips. Videos at ten to midnight. <b>Sam never typed the word “pregnant”. They worked it out.</b></p>
       <p>These cases are real.<span class="live"> Pick a secret:</span></p>
       <div class="pick" role="group" aria-label="What they can guess"><button type="button" data-guess="baby" aria-pressed="true">A baby</button><button type="button" data-guess="period" aria-pressed="false">Your period</button><button type="button" data-guess="clinic" aria-pressed="false">A clinic</button><button type="button" data-guess="mood" aria-pressed="false">Your mood</button><button type="button" data-guess="love" aria-pressed="false">Who you love</button></div>
       <div aria-live="polite">
-        <p data-guess="baby"><b>The shop knew before Dad did.</b> The American store Target guessed from about 25 products, such as unscented lotion, who was pregnant, <a href="https://www.nytimes.com/2012/02/19/magazine/shopping-habits.html">The New York Times</a> reported in 2012. A furious father asked why his schoolgirl daughter got coupons for cribs. Days later he apologized: she was pregnant. That is one employee's story, and <a href="https://www.kdnuggets.com/2014/05/target-predict-teen-pregnancy-inside-story.html">some experts doubt</a> that the computer had guessed it.</p>
-        <p data-guess="period" hidden><b>They read along with your cycle.</b> The period app Flo told companies such as Facebook and Google when users were pregnant, <a href="https://www.ftc.gov/news-events/news/press-releases/2021/01/developer-popular-womens-fertility-tracking-app-settles-ftc-allegations-it-misled-consumers-about">said the FTC</a>. Flo settled. In 2025 a jury found that Facebook's owner, Meta, had <a href="https://www.burr.com/newsroom/articles/jury-found-meta-liable-in-flo-privacy-case-what-to-do-if-your-website-or-app-collects-user-health-data">listened in on what users told the app</a>. Meta disputes that.</p>
+        <p data-guess="baby"><b>The shop knew before Dad did.</b> The American store Target guessed from about 25 products who was pregnant, <a href="https://www.nytimes.com/2012/02/19/magazine/shopping-habits.html">The New York Times</a> reported in 2012. A father complained that his schoolgirl daughter got coupons for cribs. Then he learned that she was pregnant. That is one employee's story, and <a href="https://www.kdnuggets.com/2014/05/target-predict-teen-pregnancy-inside-story.html">some experts doubt it</a>.</p>
+        <p data-guess="period" hidden><b>They read along with your cycle.</b> The period app Flo told companies such as Facebook and Google when users were pregnant, <a href="https://www.ftc.gov/news-events/news/press-releases/2021/01/developer-popular-womens-fertility-tracking-app-settles-ftc-allegations-it-misled-consumers-about">said the FTC</a>, the US consumer watchdog. Flo settled. In 2025 a jury found that Facebook's owner, Meta, had <a href="https://www.burr.com/newsroom/articles/jury-found-meta-liable-in-flo-privacy-case-what-to-do-if-your-website-or-app-collects-user-health-data">listened in on what users told the app</a>. Meta disputes that.</p>
         <p data-guess="clinic" hidden><b>They followed people to the clinic.</b> Phone location data was used to send anti-abortion ads to people who had visited any of 600 Planned Parenthood clinics, <a href="https://www.wyden.senate.gov/news/press-releases/wyden-reveals-phone-data-used-to-target-abortion-misinformation-at-visitors-to-hundreds-of-reproductive-health-clinics">says US senator Ron Wyden</a>.</p>
         <p data-guess="mood" hidden><b>Your worst days are for sale.</b> A researcher at Duke University asked data sellers for lists of people with depression or anxiety. <a href="https://techpolicy.sanford.duke.edu/data-brokers-and-the-sale-of-americans-mental-health-data/">Eleven companies were willing to sell</a>.</p>
         <p data-guess="love" hidden><b>They can guess it from your Likes.</b> Given one gay and one straight man, a computer told them apart <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3625324/">88% of the time</a>, from Facebook Likes alone. And the dating app Grindr shared its users' data with advertisers. A Norwegian court <a href="https://www.forbrukerradet.no/news-in-english/grindr-loses-appeal/">upheld a fine of about €5.5 million</a>.</p>
@@ -354,7 +362,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
     <section class="step" id="sold"><noscript><img src="assets/still/step-8.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Then the diary goes on sale</h2>
       <p>Before many ads appear, <a href="https://www.eff.org/wp/behind-the-one-way-mirror">there is an auction</a>. It is over in less than the blink of an eye. Dozens of companies are told about you, and then they bid to show you an ad. <b>The losers can keep what they heard.</b></p>
-      <p>Others, called <b>data brokers</b>, collect and sell such facts all day. One of them claimed to gather 17 billion signals a day from about a billion phones. <a href="https://www.ftc.gov/news-events/news/press-releases/2024/12/ftc-takes-action-against-gravy-analytics-venntel-unlawfully-selling-location-data-tracking-consumers">The FTC said</a> its lists could give away visits to clinics and churches.</p>
+      <p>Others, called <b>data brokers</b>, collect and sell such facts all day. One of them claimed to gather 17 billion signals a day from about a billion phones. <a href="https://www.ftc.gov/news-events/news/press-releases/2024/12/ftc-takes-action-against-gravy-analytics-venntel-unlawfully-selling-location-data-tracking-consumers">The FTC</a>, the US consumer watchdog, said its lists could give away visits to clinics and churches.</p>
     </div></section>
 
     <section class="step long" id="wallet"><noscript><img src="assets/still/step-9.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -390,7 +398,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
       <div aria-live="polite">
         <p data-fix="browser"><b>A car that sheds tags.</b> <a href="https://www.firefox.com/">Firefox</a> keeps each website's cookies apart, so strangers can't follow those tags from website to website. Chrome doesn't do that unless you ask.</p>
         <p data-fix="blocker" hidden><b>A shield.</b> A blocker is a small add-on for your browser. It stops most trackers before they reach you, and many ads with them. <a href="https://github.com/gorhill/uBlock">uBlock Origin</a> is a good one.</p>
-        <p data-fix="search" hidden><b>A guide who forgets.</b> People tell a search engine things they tell nobody else. <a href="https://duckduckgo.com/">DuckDuckGo</a> says that it doesn't save or share what you search for.</p>
+        <p data-fix="search" hidden><b>A guide who forgets.</b> Google is a search engine: you ask, and it finds websites. People tell it things they tell nobody else. <a href="https://duckduckgo.com/">DuckDuckGo</a> says that it doesn't save or share what you search for.</p>
         <p data-fix="phone" hidden><b>Fewer passengers.</b> A map needs to know where you are. A game doesn't. You can switch this off for each app.</p>
       </div>
       <p>Further down, we show you where to click.</p>
@@ -402,8 +410,8 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
       <div class="pick" role="group" aria-label="Disguises"><button type="button" data-myth="incognito" aria-pressed="true">Incognito window</button><button type="button" data-myth="cookies" aria-pressed="false">Clearing cookies</button><button type="button" data-myth="vpn" aria-pressed="false">VPN</button></div>
       <div aria-live="polite">
         <p data-myth="incognito"><b>It hides you at home, not on the road.</b> Afterwards your own computer forgets where you went. But the websites still see you. So can your internet company, your boss or your school. <a href="https://support.google.com/chrome/answer/95464">Google says it itself</a>: “it doesn't make you invisible.” And if you log in, they know your name.</p>
-        <p data-myth="cookies" hidden><b>A clean car with the same dents.</b> The old tags are gone, but your fingerprint and your internet address are the same as before. Log in once, and they know you again. New tags arrive at the next website.</p>
-        <p data-myth="vpn" hidden><b>A VPN is a tunnel.</b> Your internet company can't see where you go, and websites can't see where you came from. But the tags and dents stay on the car, and now the owner of the tunnel can watch. <a href="#deep">Tor goes further</a>.</p>
+        <p data-myth="cookies" hidden><b>A clean car with the same dents.</b> The old tags are gone, but your fingerprint is the same. So is your <a href="../self-hosting-web/#address">internet address</a>, the number that websites send their pages to. Log in once, and they know you again. New tags arrive at the next website.</p>
+        <p data-myth="vpn" hidden><b>A VPN is a tunnel</b> for everything you do online, and a company runs it. Your internet company can't see where you go, and websites can't see where you came from. (<a href="../self-hosting-web/#away">It can also be a private line to your own home.</a>) But the tags and dents stay on the car, and now the owner of the tunnel can watch. <a href="#deep">Tor goes further</a>.</p>
       </div>
     </div></section>
 
@@ -422,7 +430,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
   <p>Five small jobs. Do one today and the next one next week. The first two help the most.</p>
   <ol class="calmly">
     <li><b>Change your browser</b><p>Install <a href="https://www.firefox.com/">Firefox</a>. It can copy your bookmarks. Then open Settings, Privacy &amp; Security, and choose <strong>Strict</strong>, which also makes your fingerprint harder to read. If a website stops working, set it back to Standard.</p></li>
-    <li><b>Add one blocker</b><p>In Firefox, add <a href="https://addons.mozilla.org/firefox/addon/ublock-origin/">uBlock Origin</a>. Staying with Chrome? Take <a href="https://privacybadger.org/">Privacy Badger</a>. One is enough: two can get in each other's way.</p></li>
+    <li><b>Add one blocker</b><p>In Firefox, open the page of <a href="https://addons.mozilla.org/firefox/addon/ublock-origin/">uBlock Origin</a>, press “Add to Firefox” and say yes. It starts working by itself. Staying with Chrome? Take <a href="https://privacybadger.org/">Privacy Badger</a>. One is enough: two can get in each other's way.</p></li>
     <li><b>Change your search</b><p>In your browser's settings, look for Search, and choose <a href="https://duckduckgo.com/">DuckDuckGo</a> as the standard one.</p></li>
     <li><b>Check your phone</b><p><strong>Android:</strong> Settings, Location, App location permissions. <strong>iPhone:</strong> Settings, Privacy &amp; Security, Tracking. Switch off what an app doesn't need.</p></li>
     <li><b>Say no more often</b><p>Press “Reject all” when a website asks about cookies. Delete apps you don't use. Leave a box empty if nobody needs the answer.</p></li>
@@ -471,7 +479,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
   <h3>What Tor and I2P can't do</h3>
   <ul class="plain">
     <li><b>They can't hide what you tell.</b> Log in or type your name, and that website knows who you are.</li>
-    <li><b>They can't hide that you use them.</b> Your internet company can see that you use Tor, but not what you do there. If that is dangerous where you live, <a href="https://ssd.eff.org/">read the EFF's advice first</a>.</li>
+    <li><b>They can't hide that you use them.</b> Your internet company can see that you use Tor, but not what you do there. If that is dangerous where you live, first read the <a href="https://ssd.eff.org/">advice of the EFF</a>, a group that defends people's rights online.</li>
     <li><b>They can't beat somebody who watches both ends.</b> Whoever sees you and the website at the same time can compare the clock.</li>
     <li><b>They are less comfortable.</b> Tor can be slower, and some websites refuse it.</li>
   </ul>
@@ -509,6 +517,7 @@ html:not(.js) [data-route][hidden]{display:block!important}html:not(.js) .detour
 
 <section id="help" class="band">
   <h2>Keep going</h2>
+  <p class="learned"><b>You can now explain</b> how a pair of shoes follows you around the web, why an incognito window doesn't hide you, and which two repairs help the most.</p>
   <ul class="links">
     <li><a href="https://www.privacyguides.org/">Privacy Guides</a><p>Start here. Clear advice from volunteers, who take no money for what they recommend.</p></li>
     <li><a href="https://ssd.eff.org/">Surveillance Self-Defense</a><p>Step-by-step guides from the EFF, also for journalists, activists and parents.</p></li>

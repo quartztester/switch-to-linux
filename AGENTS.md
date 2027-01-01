@@ -123,6 +123,9 @@ Change `-a` if you are not Claude Code. This file wins if a skill disagrees with
 - The pixel font has capitals, digits and a few symbols. It has no apostrophe. Characters it lacks are skipped silently.
 - `calm.matches` is true when motion is reduced or paused. Every animation needs a still state that makes sense on its own.
 - `snap()` sizes canvases to whole pixels. Sections that size their own canvases are listed in its skip rule.
+- On phones, the answers behind a card's buttons share one grid cell, so the card keeps its height and never slides over the picture.
+  The longest answer sets that height: keep answers about equally long, and look at the picture at 390 x 664.
+- The menu bar is fixed, so a page-overflow check misses it. Look at it at 360 pixels wide.
 - The phone layout query is in `index.html` and in `upright` in `world.js`. Change both.
 - Anything that needs the script has the class `live`.
 

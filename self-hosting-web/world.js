@@ -316,7 +316,7 @@ function layout() {
     cardTops.push(startTop); anchors.push(start); ends.push(end);
     step.style.scrollMarginTop = `${stepTop - start}px`;
   });
-  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : H * .77; } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
+  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : Math.max(H * .77, (r.bottom + scrollY + 115) / px); } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
 }
 function readU() {
   const s = scrollY;

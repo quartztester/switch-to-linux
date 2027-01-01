@@ -47,6 +47,8 @@ The method of the pixelcore skill was used for the art: walls in courses, light 
 
 - YunoHost needs 512 MB of memory and 16 GB of disk, and its installer erases the disk:
   [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
+- YunoHost recommends Etcher for the stick. Its page opens at `https://yunohost.local` on most home networks, not all, and the first visit
+  brings a certificate warning: [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
 - YunoHost is a system based on Debian with more than 500 apps, backups, one login, NGINX and Let's Encrypt:
   [what it is](https://github.com/YunoHost/doc/blob/main/docs/admin/02.what_is_yunohost/index.mdx).
 - It offers free names under nohost.me, noho.st and ynh.fr, with dynamic DNS: [domains](https://doc.yunohost.org/en/admin/domains).

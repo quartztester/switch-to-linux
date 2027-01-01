@@ -138,8 +138,10 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   .ways,.links{grid-template-columns:minmax(0,1fr)}
   .qa{columns:1}
 }
-@media (max-width:359px){
+@media (max-width:379px){
   nav a.keep:not(.brand){display:none}
+}
+@media (max-width:359px){
   .brand{font-size:27px}
 }
 /* the story: card under the picture on an upright screen, beside it on a wide one. world.js asks the same question */
@@ -157,7 +159,6 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   h1{font-size:clamp(48px,14.5vw,96px);margin-bottom:12px}
   .go{margin-top:18px}
   .label{font-size:19px;padding:2px 7px 4px}
-  .roomy{display:none}
   .step .card p{font-size:16px;line-height:1.4}
   .step.open .card p{font-size:18px}
   .pick{gap:6px;margin:12px 0}
@@ -217,7 +218,6 @@ html:not(.js) :is(.live,#view,canvas,.pick){display:none!important}
 html:not(.js) .steps{margin:0}
 html:not(.js) .step{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);padding:44px var(--edge)}
 html:not(.js) .step.open{padding-top:90px;grid-template-columns:auto minmax(0,1fr)}
-html:not(.js) .roomy{display:inline}
 html:not(.js) .card>[aria-live]{margin-top:18px}
 html:not(.js) .step.open .card{order:-1;width:min(560px,46vw)}
 html:not(.js) .step.open h1{font-size:clamp(56px,6vw,110px)}
@@ -234,7 +234,7 @@ html:not(.js) .step img{display:block;width:100%;height:auto}
 #more{background:#f6c64d}
 .qa{margin-top:24px}
 #help{padding-bottom:clamp(76px,10vw,150px)}
-html:not(.js) .card :is([data-hold],[data-gate],[data-cross])[hidden]{display:block!important}html:not(.js) .card .roomy{display:block}html:not(.js) .card [aria-live] p+p{margin-top:10px}
+html:not(.js) .card :is([data-hold],[data-gate],[data-cross])[hidden]{display:block!important}html:not(.js) .card [aria-live] p+p{margin-top:10px}
 .gadgets h3{color:var(--corn)}.gadgets ul{list-style:none}.gadgets li{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:9px 0}.gadgets canvas{width:40px;height:36px}html:not(.js) .gadgets li{grid-template-columns:1fr}.gadgets b{display:block;font-size:20px}
 @media (min-width:900px){.open .card p{max-width:min(23em,35vw)}}
 .card .real{background:var(--mist);padding:10px 14px;clip-path:var(--step)}
@@ -247,6 +247,14 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 .jobs{list-style:none;margin:12px 0}.jobs li{background:var(--mist);padding:7px 14px;margin-bottom:5px;clip-path:var(--step)}
 #case{background:#2a1c5a;color:#fff}#case .calmly{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 #roll{width:54px;height:28.5px;bottom:-15px}
+.learned{margin-top:28px;max-width:44em}
+/* A tall card still leaves a clear look at the picture before it arrives. Answers share one cell, so picking one never moves the card off the picture. */
+@media (max-width:639px),(max-width:899px) and (orientation:portrait){
+  .js .step:not(.open){padding-top:60svh}
+  .js .card [aria-live]{display:grid}
+  .js .card [aria-live]>*{grid-area:1/1;margin-top:0!important}
+  .js .card [aria-live]>[hidden]{display:block!important;visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -301,14 +309,14 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <section class="step open" id="top"><noscript><img src="assets/still/step-0.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h1>Leave the big planet</h1>
       <p>On Facebook, YouTube or TikTok, one company owns the place where you meet. In the <b>Fediverse</b>, nobody owns all of it.</p>
-      <p class="roomy">This page flies you there. You don't need to know anything about computers.</p>
+      <p>This page flies you there. You don't need to know anything about computers.</p>
       <a class="go" href="#giant">Follow Sam into space</a>
     </div></section>
 
     <section class="step" id="giant"><noscript><img src="assets/still/step-1.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Everybody lives on one planet</h2>
       <p>This is Sam. All of Sam's friends are here, on <a href="https://www.facebook.com/">Facebook</a>. One company owns this place: <a href="https://www.meta.com/">Meta</a>.</p>
-      <p>More than 3.6 billion people use Meta's apps on an average day. They're free, and they work. So what's the problem?</p>
+      <p>More than 3.6 billion people use Meta's apps on an average day. They're free, and they work. The trouble starts when you want to leave.</p>
     </div></section>
 
     <section class="step long" id="hold"><noscript><img src="assets/still/step-2.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -327,7 +335,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
       <p>Sam takes off and sees more big planets. <b>Reddit, YouTube, Facebook, Instagram, TikTok, Snapchat, Pinterest, Threads, X (Twitter), LinkedIn.</b></p>
       <p>A few companies own them all, and there are walls in between: with an account on YouTube, you can't follow somebody on TikTok.</p>
       <p><b>And the tiny dot? That is the Fediverse.</b> The bigger a planet is here, the more people use it. Facebook has about 3,000 times as many.</p>
-      <p>So why fly to a dot? Because it works in another way.</p>
+      <p>The dot is worth the flight, because it works in another way.</p>
     </div></section>
 
     <section class="step" id="email"><noscript><img src="assets/still/step-4.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -340,7 +348,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <section class="step" id="planet"><noscript><img src="assets/still/step-5.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Start with one small planet</h2>
       <p>A forum is a place to talk: somebody asks a question or shares a link, and others answer and vote. The best-known one is Reddit, and one company owns it.</p>
-      <p>Anna has a forum of her own. It runs on the old laptop on her table. That makes her laptop a <b>server</b>, and her planet is what people call an <b>instance</b>.</p>
+      <p>Anna has a forum of her own. It runs on the old laptop on her table. That makes her laptop a <b>server</b>, a computer that <a href="../self-hosting-web/#server">answers when others ask</a>. Her planet is what people call an <b>instance</b>.</p>
       <p class="real"><b>Instead of Reddit:</b> Anna uses an app called <a href="https://join-lemmy.org/">Lemmy</a>.</p>
     </div></section>
 
@@ -354,7 +362,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 
     <section class="step" id="neighbor"><noscript><img src="assets/still/step-7.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>A second planet, the same account</h2>
-      <p>Here is another planet with Lemmy. Somebody else owns it, and it has other rules. It also has a board about cats.</p>
+      <p>Here is another planet with Lemmy. Somebody else owns it, and it has other rules. It also has a <b>board</b> about cats: a room for one topic. Lemmy calls it a community.</p>
       <p>Sam puts a cat picture on that board. Kim, who lives over there, answers. <b>Sam never signed up on Kim's planet.</b> The two planets passed it on, like Gmail and Outlook.</p>
     </div></section>
 
@@ -362,7 +370,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
       <h2>Same job, another name</h2>
       <p>A third planet, and this one runs <a href="https://join.piefed.social/">PieFed</a>. Other people made it, and it looks a little different.</p>
       <p>But it does <b>the same job</b> as Lemmy: boards, answers, votes. And the two understand each other, so Sam can talk to people here as well.</p>
-      <p class="real"><b>Instead of Reddit:</b> <a href="https://join-lemmy.org/">Lemmy</a>, <a href="https://join.piefed.social/">PieFed</a> or <a href="https://joinmbin.org/">Mbin</a>. Three names, one kind of place. Think of brands of bicycle.</p>
+      <p class="real"><b>Instead of Reddit:</b> <a href="https://join-lemmy.org/">Lemmy</a>, <a href="https://join.piefed.social/">PieFed</a> or <a href="https://joinmbin.org/">Mbin</a>. Three names, one kind of place.</p>
     </div></section>
 
     <section class="step" id="system"><noscript><img src="assets/still/step-9.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -497,7 +505,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <li><b>Choose a system</b><p>What do you want to do? Pick one row of the table above, and one name in it. Not sure? <a href="https://join-lemmy.org/">Lemmy</a> is good for reading along, <a href="https://joinmastodon.org/">Mastodon</a> for meeting people.</p></li>
     <li><b>Choose a planet</b><p>Here are lists for <a href="https://join-lemmy.org/instances">Lemmy</a> and <a href="https://joinmastodon.org/servers">Mastodon</a>. Read the rules of one that you like, and sign up. Don't think too long: you can start again elsewhere.</p></li>
     <li><b>Write down your address</b><p>All of it, like <strong>@sam@anna.example</strong>. When you log in, an app asks for your planet first.</p></li>
-    <li><b>Follow a few things</b><p>At first your screen may be quiet. Join boards on Lemmy. On Mastodon, search for a topic, such as <strong>#gardening</strong>, and follow who you enjoy.</p></li>
+    <li><b>Follow a few things</b><p>At first your screen may be quiet. Join boards on Lemmy. On Mastodon, search for a topic, with a # in front, such as <strong>#gardening</strong>, and follow who you enjoy.</p></li>
     <li><b>Try a ship</b><p>The website is fine to begin with. Later, try an app: <a href="https://getvoyager.app/">Voyager</a> for forums, or one from <a href="https://joinmastodon.org/apps">Mastodon's list</a>.</p></li>
   </ol>
 </section>
@@ -506,9 +514,9 @@ html:not(.js) [data-guess][hidden]{display:block!important}
   <h2>A border that almost closed</h2>
   <p>This happened in the last days of December 2026, between two real planets that both run <a href="https://join-lemmy.org/">Lemmy</a>.</p>
   <ol class="calmly tale">
-    <li><b>A complaint</b><p>The people who run <strong>lemmy.blahaj.zone</strong> wrote to <strong>lemmy.today</strong>. A community there was hostile to transgender people, they said.</p></li>
+    <li><b>A complaint</b><p>The people who run <strong>lemmy.blahaj.zone</strong> wrote to <strong>lemmy.today</strong>. A board there was hostile to transgender people, they said.</p></li>
     <li><b>A warning</b><p>The answer didn't satisfy them. So they announced in public: in 24 hours, we stop exchanging mail with you.</p></li>
-    <li><b>A question</b><p>The admin of lemmy.today asked the people who live there. Most of them wanted the community gone.</p></li>
+    <li><b>A question</b><p>The admin of lemmy.today, the person who runs it, asked the people who live there. Most of them wanted the board gone.</p></li>
     <li><b>An open border</b><p>The admin removed it. The two planets still exchange mail, “for now”.</p></li>
   </ol>
   <p>No company decided this, and no court. Two neighbors argued in public, and the people who live there had a say. That doesn't always end well. Sometimes the border closes, and friends on both sides lose each other. <a href="https://lemmy.world/post/56385426">Read the announcement</a>, which tells it from the first planet's side.</p>
@@ -521,9 +529,9 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <details><summary>Do I need an account for every system?</summary><p>Not always. One account reaches every planet in its own system, and often people in others too. A second account makes sense when you want the other system's tools, for example to show your own photos on Pixelfed.</p></details>
     <details><summary>Which planet is the best one?</summary><p>There is no best one. Look at three things: rules you agree with, an owner who says who they are, and a language you speak. A middle-sized planet is a good start. A very big one becomes a little like the place you left.</p></details>
     <details><summary>Can people on the big planets see me?</summary><p>Only a few. Threads can exchange some posts with the Fediverse, if its users switch that on. Accounts on the other nine can't follow you.</p></details>
-    <details><summary>Is it more private than Facebook?</summary><p>In one way, yes. Mastodon and Pixelfed show no ads, so they don't need a diary about you. In another way, no. A public post is public, and copies of it travel to other planets. Post as if everybody can read it.</p></details>
+    <details><summary>Is it more private than Facebook?</summary><p>In one way, yes. Mastodon and Pixelfed show no ads, so they don't need <a href="../privacy-internet/#diary">a diary about you</a>. In another way, no. A public post is public, and copies of it travel to other planets. Post as if everybody can read it.</p></details>
     <details><summary>If I delete a post, is it gone?</summary><p>On your planet, yes. Your planet also asks the others to delete their copies, and the rules of the mail tell them to. But you can't force a planet that ignores the request.</p></details>
-    <details><summary>Who removes bad things if there is no company?</summary><p>Each planet has its own moderators. You report a post, and they decide. This is good when they are careful, and bad when nobody looks. So choose a planet with clear rules and names behind them.</p></details>
+    <details><summary>Who removes bad things if there is no company?</summary><p>Each planet has its own moderators, the people who keep order. You report a post, and they decide. This is good when they are careful, and bad when nobody looks. So choose a planet with clear rules and names behind them.</p></details>
     <details><summary>Who pays for all this?</summary><p>Mostly the people who run the planets, and donations from those who live there. Some are paid for by a club, a university or a city. That is why a planet can close, and why a few dollars a year help.</p></details>
     <details><summary>Is Bluesky part of the Fediverse?</summary><p>Not directly. <a href="https://bsky.social/">Bluesky</a> uses other rules for its mail, called the AT Protocol. A translator called <a href="https://fed.brid.gy/">Bridgy Fed</a> can carry public posts between the two.</p></details>
     <details><summary>How big is the Fediverse?</summary><p><a href="https://fedidb.com/">FediDB</a> counted more than 15 million accounts on about 36,000 servers at the end of 2026. About one million accounts were active in the last month. Such counts are estimates, because nobody can see the whole sky.</p></details>
@@ -533,6 +541,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 
 <section id="help" class="band">
   <h2>Keep going</h2>
+  <p class="learned"><b>You can now explain</b> what a server, an instance and an account are, and why people on different planets can still talk to each other.</p>
   <ul class="links">
     <li><a href="https://fedi.tips/">Fedi.Tips</a><p>Start here. Friendly answers to almost every beginner's question.</p></li>
     <li><a href="https://jointhefediverse.net/">Join the Fediverse</a><p>A short introduction, and help to choose an app and a server.</p></li>
@@ -542,6 +551,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <li><a href="https://docs.joinmastodon.org/user/run-your-own/">Run your own Mastodon</a><p>What you need, and an honest word about the work.</p></li>
     <li><a href="../self-hosting-web/">Your own corner of the web</a><p>Anna's story: how an old laptop becomes a server.</p></li>
     <li><a href="../privacy-internet/">The internet is a glass house</a><p>The guide before this one. What companies learn when you scroll.</p></li>
+    <li><a href="../linux-free-software/">Linux and Free Software</a><p>The first guide. Why some software belongs to everybody, and how to try it on your own PC.</p></li>
   </ul>
 </section>
 </main>
