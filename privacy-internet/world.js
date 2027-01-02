@@ -2,8 +2,11 @@
    `u` is the step the reader is on (u = 3 means step 3 is in place, 3.5 is halfway to step 4). Every drawing is a function of u.
    The town is measured in art pixels: x runs down to the right, y down to the left, z up. One block is G.
    The pixel helpers, the people and the scroll reading come from ../self-hosting-web/world.js. */
-(() => {
+(async () => {
 'use strict';
+// The words come first: this waits until the browser says it has shown them, and then hands control back now and then, so a slow phone never freezes.
+// Touching a canvas earlier makes the page wait for the graphics process to start.
+const breathe = () => new Promise(go => setTimeout(go)); await new Promise(go => { new PerformanceObserver(go).observe({ type: 'paint', buffered: true }); setTimeout(go, 1000); }); await breathe();
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -22,14 +25,21 @@ const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), a = ease
   return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), a), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), a), b); };
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(lerp(v, q[i], t)).toString(16).padStart(2, '0')).join(''); };
+// Drawn in software: these pictures are tiny, and starting the graphics card would freeze a slow phone for a moment.
+const pen = c => c.getContext('2d', { willReadFrequently: true });
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // Painting every sprite at once would freeze a phone, so each waits until it is first drawn or the browser is idle.
-const unpainted = [], ready = c => { c.paint?.(); return c; };
+// A frame paints until `until` at most and goes on in the next one. `late` says that something in this frame isn't painted yet.
+// Until the first whole picture (`unveiled`), a frame stops at that point, because nobody can see it yet.
+let until = Infinity, late = false, unveiled = false;
+const HALT = {}, unfinished = () => { late = true; if (!unveiled) throw HALT; };
+const unpainted = [], ready = c => { if (c.paint) { c.paint(until); if (c.paint) unfinished(); } return c; };
 function make(w, h, fn) { // fn(x, y) returns '#rrggbb' or null
-  const c = canvas(w, h); unpainted.push(c); c.paint = () => { c.paint = null; const g = c.getContext('2d'), im = g.createImageData(w, h);
-  const seen = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
-    const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; }
-  g.putImageData(im, 0, 0); }; return c;
+  const c = canvas(w, h), seen = {}; unpainted.push(c); let y = 0, im; c.paint = until => { // stops between rows when its time is up
+    for (; y < h; y++) { if (performance.now() > until) return; im ||= pen(c).createImageData(w, h); for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
+      const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; } }
+    pen(c).putImageData(im, 0, 0); im = c.paint = null; };
+  return c;
 }
 const shade = (pal, v, x, y, d = .8) => pal[clamp(Math.floor(v * pal.length + bay(x, y) * d), 0, pal.length - 1)];
 const lit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return clamp((-nx * .5 - ny * .65 + nz * .57) * .55 + .42); };
@@ -58,7 +68,7 @@ function tux(x, y, t, wave) { // feet at (x, y)
   R(x - 13, y - 17, 3, 9, '#161e30'); if (wave) { R(x + 9, y - 19 - hop, 5, 3, '#161e30'); R(x + 12, y - 25 - hop * 2, 3, 8, '#161e30'); } else R(x + 10, y - 17, 3, 9, '#161e30');
 }
 const glowCache = {};
-function glow(x, y, r, c, a = 1) { const k = c + r, tint = [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6))); const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6;
+function glow(x, y, r, c, a = 1) { const k = c + r; let tint; const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6; tint ||= [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6)));
     const q = Math.floor(v * 6 + bay(i, j) + .5); return q > 0 ? tint[q] : null; });
   g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; put(s, x - r, y - r); g.restore(); }
 const wrap = (x, y, p) => { const xi = Math.floor(x), yi = Math.floor(y), a = ease(x - xi), b = ease(y - yi), h = (i, j) => hash(i % p, (j % p) + p * 31); return lerp(lerp(h(xi, yi), h(xi + 1, yi), a), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), a), b); };
@@ -75,6 +85,7 @@ FONT['?'] = '71202'; FONT['#'] = 57575;
 const loop = (len, still = .5, off = 0) => calm.matches ? still : (T / len + off) % 1;
 const line = (a, b, c, sag = 0) => { const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))); for (let i = 0; i <= n; i++) R(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n) + Math.sin(i / n * 3.1416) * sag, 1, 1, c); };
 
+await breathe();
 /* ---------- the map: everything is seen from above, at an angle ---------- */
 FONT.$ = '36236';
 let guess = 'baby', stop = 'social', ploy = 'moment', fix = 'browser', myth = 'incognito';
@@ -89,7 +100,7 @@ const cube = (x, y, z, w, d, h, c, top) => { F(x, y, z + h, w, d, top || mix(c, 
 const flat = (s, x, y, z, k, c) => { let u = 0; for (const ch of s) { [...String(FONT[ch])].forEach((n, j) => { for (let i = 0; i < 3; i++) if (n & (4 >> i)) F(x + (u + i) * k, y + j * k, z, k, k, c); }); u += 4; } }; // letters painted on a roof
 const stand = (fn, x, y, z = 0) => { g.save(); g.translate(sx(x, y), sy(x, y, z)); fn(); g.restore(); }; // people and signs face the reader
 const sprites = {}; // a building is drawn once and then copied
-const sprite = (key, x, y, fn) => { let c = sprites[key]; if (!c) { c = sprites[key] = canvas(300, 260); const old = g; g = c.getContext('2d'); g.translate(150, 190); fn(); g = old; } g.drawImage(c, sx(x, y) - 150, sy(x, y) - 190); };
+const sprite = (key, x, y, fn) => { let c = sprites[key]; if (!c) { if (performance.now() > until) { unfinished(); return; } c = sprites[key] = canvas(300, 260); const old = g; g = pen(c); g.translate(150, 190); const end = until; until = Infinity; fn(); until = end; g = old; } g.drawImage(c, sx(x, y) - 150, sy(x, y) - 190); };
 const bricks = (side, x, y, z, w, h, pal, ch = 6, cw = 14) => { for (let r = 0; r * ch < h; r++) for (let i = -(r & 1) * (cw >> 1), k = 0; i < w; i += cw, k++) { const a = Math.max(0, i), n = Math.min(w, i + cw) - a, H = Math.min(ch, h - r * ch), c = pal[1 + Math.floor(hash(k + r * 7, w + r) * 2.4)]; side(x + (side === L ? a : 0), y + (side === P ? a : 0), z + r * ch, n, H, c); side(x + (side === L ? a : 0), y + (side === P ? a : 0), z + r * ch, n, 1, pal[0]); } };
 
 /* ---------- the cast ---------- */
@@ -137,6 +148,7 @@ const odo = u => { const i = clamp(Math.floor(u), 0, 13), v = n => ODO[n] ?? the
 const tagsAt = u => u < 1.8 ? 0 : u < 2.5 ? 1 : u < 3.5 ? { social: 3, videos: 5, news: 7, health: 9 }[stop] : u < 5.6 ? 9 : u < 7.6 ? 0 : u < 11.7 ? 9 : u < 12.5 ? { browser: 1, blocker: 0, search: 2, phone: 2 }[fix] : u < 13.5 ? { incognito: 3, vpn: 3, cookies: 2 }[myth] : 0;
 function trail(u) { const end = Math.min(odo(u), 14); if (u > 13.6) return; g.globalAlpha = u > 12 ? 1 - ramp01(u, 12.6, 13.6) : 1; for (let d = .1; d < end; d += .075) { const [x, y] = along(d); F(x - 2, y - 2, 0, 4, 4, '#ff5a4e'); } g.globalAlpha = 1; }
 
+await breathe();
 /* ---------- places. Each stands behind its street, so it never hides the car ---------- */
 const spotOf = (c, r) => [c * G, r * G];
 function home(u) { const [X, Y] = spotOf(.5, 1), x = X - 48, y = Y - 88, w = 96, d = 62, h = 42, look = u < 12.8, k = ease(ramp01(u, 13.35, 13.95)), sam = u < .3 || u > 13.7, clear = (a, fn) => { g.save(); g.globalAlpha = a; fn(); g.restore(); };
@@ -209,6 +221,7 @@ function disguise(u) { if (u < 12.4 || u > 13.6) return; const Y = 2.2 * G; if (
   if (myth === 'cookies') { spy(-36, Y + 24); throwTag(-36, Y + 24, 0, Y + 8, 0); throwTag(-36, Y + 24, 0, Y - 8, .5); deadTags([[24, Y + 10], [28, Y + 18], [26, Y - 2]]); stand(() => { R(0, -40, 2, 34, WOOD[4]); R(-6, -8, 14, 9, '#c98a1c'); R(-6, -8, 14, 2, '#cf3a3f'); }, 30, Y - 12); sign('SWEPT CLEAN', 34, Y - 14, 56, '#1f6b41'); sign('AND AGAIN...', -36, Y + 24, 54, '#b3202a'); } }
 function tunnel(u) { if (u < 12.4 || u > 13.6 || myth !== 'vpn') return; const y = 2.72 * G, w = 46, d = 46, h = 36; bricks(L, -23, y + d, 0, w, h, STONE.slice(1)); bricks(P, 23, y, 0, d, h, STONE); F(-23, y, h, w, d, STONE[4]); F(-19, y + 4, h, w - 8, d - 8, LEAF[2]); L(-15, y + d, 0, 30, 27, '#0d1220'); L(-13, y + d, 0, 26, 25, '#050810'); flat('VPN', -16, y + 16, h, 3, '#ffffff'); }
 
+await breathe();
 /* ---------- the rest of the town, dimmed by the night ---------- */
 const TREE = [0, 1, 2].map(i => make(30, 40, (x, y) => { const X = x + .5 - 15, cy = 15 + i, r = 12 + i * .6, dx = X / r, dy = (y - cy) / (r + i); if (dx * dx + dy * dy < 1 - hash(x >> 1, (y >> 1) + i * 40) * .14) return shade(LEAF.slice(0, 5), lit(dx * .9, dy * .9) - .06, x, y); return Math.abs(X) < 2 && y > 22 && y < 39 ? WOOD[1] : ((X / 10) ** 2 + ((y - 37) / 2.6) ** 2 < 1 ? '#17382f' : null); }));
 const ROOFS = ['#a94a4c', '#4f7fa8', '#c98a3a', '#6a5a9c', '#4a8a6a'];
@@ -232,7 +245,7 @@ const hut = (a, b, c) => { const [x, y] = at2(a, b); F(x - 13, y - 13, 0, 28, 28
 const says = (s, a, b, c) => { g.save(); g.translate(a, b); g.scale(2, 2); plate(s, 0, 0, c); g.restore(); };
 const ROUTES = { road: [[50, 110], [150, 160], [250, 110]], vpn: [[50, 110], [150, 160], [250, 110]], tor: [[50, 110], [92, 89], [134, 110], [176, 89], [230, 116]], i2p: [[50, 110], [100, 135], [150, 110], [200, 135], [150, 160], [100, 135]] };
 let route = 'road';
-function detour() { const cv = $('#detour'); g = cv.getContext('2d'); T = 10; for (let y = 0; y < 220; y++) for (let x = 0; x < 300; x++) R(x, y, 1, 1, GRASS[clamp(Math.floor(noise(x / 22, y / 12) * 2.6 + bay(x, y) * .8 + .5), 0, 3)]);
+function detour() { const cv = $('#detour'); g = pen(cv); T = 10; for (let y = 0; y < 220; y++) for (let x = 0; x < 300; x++) R(x, y, 1, 1, GRASS[clamp(Math.floor(noise(x / 22, y / 12) * 2.6 + bay(x, y) * .8 + .5), 0, 3)]);
   const way = ROUTES[route], leg = (n, c) => { for (let i = 1; i < way.length; i++) { const [a, b] = way[i - 1], [p, q] = way[i]; for (let k = 0; k <= 50; k++) { const f = k / 50; if (n || k % 4 < 2) { const [x, y] = at2(lerp(a, p, f), lerp(b, q, f)); F(x - (n || 2), y - (n || 2), 0, (n || 2) * 2, (n || 2) * 2, c); } } } };
   leg(8, '#3b4556'); leg(0, route === 'road' ? '#ff5a4e' : '#ffe894'); if (route === 'i2p') { const w = '#8d799f', p = (a, b, c, d) => { for (let k = 0; k <= 60; k++) { const [x, y] = at2(lerp(a, c, k / 60), lerp(b, d, k / 60)); cube(x - 2, y - 2, 0, 4, 4, 13, w); } }; p(8, 128, 118, 73); p(118, 73, 228, 128); }
   stand(() => page('news'), ...at2(250, route === 'i2p' ? 62 : 104)); const [x, y] = at2(50, 104); F(x - 15, y - 15, 0, 32, 32, '#17382f'); cube(x - 13, y - 13, 0, 26, 26, 22, '#5f8ba8', '#d8f0fa'); [0, 8, 17, 25].forEach(i => { L(x - 13 + i, y + 13, 0, 1, 22, '#ffffff'); P(x + 13, y - 13 + i, 0, 1, 22, '#b3d4e0'); });
@@ -240,6 +253,7 @@ function detour() { const cv = $('#detour'); g = cv.getContext('2d'); T = 10; fo
   says('SAM', 50, 124, '#0f1d33'); const red = '#b3202a', green = '#1f6b41';
   ({ road: () => { spy(...at2(150, 172)); says('KNOWS BOTH', 150, 182, red); }, vpn: () => says('KNOWS BOTH', 150, 178, red), tor: () => { says('KNOWS SAM', 76, 34, '#7a4a10'); says('KNOWS NEITHER', 146, 130, green); says('KNOWS SITE', 172, 12, '#7a4a10'); }, i2p: () => { says('HIDDEN TOWN', 124, 184, green); says('OUTSIDE', 250, 74, '#33415a'); } })[route](); }
 
+await breathe();
 /* ---------- small signs below the story ---------- */
 const SIGN = {
   drop() { for (let i = 0; i < 8; i++) R(9 - i * .6, 1 + i, 2 + i * 1.2, 1, '#cf3a3f'); disc(10, 11, 6, 6, '#cf3a3f'); disc(8, 11, 2, 2, '#ff8a7a'); },
@@ -255,34 +269,41 @@ const SIGN = {
   onion() { disc(10, 11, 8, 6, '#8a5cc7'); disc(10, 11, 5, 5, '#c8b3e8'); disc(10, 11, 2, 4, '#8a5cc7'); R(9, 1, 2, 5, '#57a644'); },
   house() { for (let i = 0; i < 8; i++) R(9 - i, 1 + i, 2 + i * 2, 1, '#cf3a3f'); R(4, 8, 12, 9, '#ccd6de'); R(6, 10, 3, 3, '#f6c64d'); R(11, 11, 3, 6, '#5b3a22'); }
 };
-$$('[data-sign]').forEach(c => { g = c.getContext('2d'); SIGN[c.dataset.sign](); });
+$$('[data-sign]').forEach(c => unpainted.push({ paint() { this.paint = null; g = pen(c); SIGN[c.dataset.sign](); } })); // one by one, while the browser is idle
 
+await breathe();
 /* ---------- camera, labels, loop ---------- */
-const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
+const stage = $('#stage'), cv = $('#world'), ctx = pen(cv), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 // Where the camera looks at each step, in blocks. A third number: steps that pull back to show the whole town.
 const SCENE = [[.5, 1], [1.36, 1], [2.5, 1], null, [1.62, 1.62, 1], [.5, 2], [.5, 3], [1.7, 1.75, 1], [1.5, 3], [2.5, 3], [2.5, 4], [1.5, 4], [.5, 4], [-.06, 2.42], [.5, 1]];
-let W, H, vw, vh, dpr, near, far, wide, anchors, ends, focus, scale = 0, visible = true;
+let W, H, vw, vh, dpr, near, far, wide, anchors, ends, focus, zooms, scale = 0, visible = true;
 const upright = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
 // Step 3 shows a street of four websites: the camera only leans toward the car.
-function look(i) { let c, r; if (SCENE[i]) [c, r] = SCENE[i]; else { c = 1.806 + (along(there)[0] / G - 1.806) * .55; r = 2; } const x = c * G, y = r * G - (SCENE[i]?.[2] ? 0 : 30); return [x - y, (x + y) / 2 - (SCENE[i]?.[2] ? 20 : 18)]; }
+function look(i) { let c, r; if (SCENE[i]) [c, r] = SCENE[i]; else { c = 1.806 + (along(there)[0] / G - 1.806) * .55; r = 2; } const x = c * G, y = r * G - (SCENE[i]?.[2] ? 0 : 30); return [x - y + (wide ? 0 : BOX[i]?.[2] || 0), (x + y) / 2 - (SCENE[i]?.[2] ? 20 : 18) + (wide ? 0 : BOX[i]?.[3] || 0)]; }
+// On an upright screen the picture keeps this much room, in art pixels. A card too tall for the rest starts below it and scrolls up over it. Some scenes need more: AIR.
+// On an upright screen the camera moves closer until the subject fills the space above the card. Its size in art pixels: width, height, and how far its middle lies to the right of the scene's and below it. Steps 4 and 7 show the whole map and use only the last two.
+const BOX = { 4: [390, 320, 0, -95], 7: [390, 320, 0, -45], 13: [262, 190, 0, -14], 8: [175, 140, 15], 9: [165, 140, 40], 10: [170, 140, 40], 11: [200, 160, 40], 12: [190, 140, 28] };
+const AIR = { 1: 190, 2: 190, 3: 190, 4: 290, 5: 200, 6: 200, 7: 250, 14: 190 };
 function layout() {
   dpr = devicePixelRatio || 1; vw = innerWidth; vh = $('#view').clientHeight; wide = !upright.matches;
   near = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.round(vw * dpr / 262)); // screen pixels per art pixel, up close
   const top = stage.getBoundingClientRect().top + scrollY, nav = 56, gap = 12, safeTop = nav + gap, safeBottom = vh - gap, cardTops = [];
-  anchors = []; ends = [];
+  anchors = []; ends = []; const margins = [];
   cards.forEach((c, i) => {
     const r = c.getBoundingClientRect(), y = r.top + scrollY, h = r.height, step = c.closest('.step'), stepTop = step.getBoundingClientRect().top + scrollY;
-    let startTop, start, end;
+    const clear = wide ? safeTop : clamp(nav + (AIR[i] || 165) * near / dpr, vh * .44, vh * .62); let startTop, start, end;
     if (i === 0) { start = top; end = Math.max(start, y + h - safeBottom); startTop = y - stepTop; }
-    else if (h <= safeBottom - safeTop) { startTop = wide ? (vh + nav - h) / 2 : vh - h - gap; start = end = y - startTop; }
+    else if (h <= safeBottom - clear) { startTop = wide ? (vh + nav - h) / 2 : vh - h - gap; start = end = y - startTop; }
     else { // A tall card cannot fit below the picture. Start with its heading visible, then keep the scene still until it is read.
-      startTop = wide ? safeTop : Math.max(safeTop, vh * .35); start = y - startTop; end = y + h - safeBottom; }
-    cardTops.push(startTop); anchors.push(start); ends.push(end); step.style.scrollMarginTop = `${stepTop - start}px`;
+      startTop = clear; start = y - startTop; end = y + h - safeBottom; }
+    cardTops.push(startTop); anchors.push(start); ends.push(end); margins.push(stepTop - start);
   });
-  const pane = wide ? vw - cards[1].getBoundingClientRect().width - vw * .05 : vw; far = Math.max(1, Math.min(near - 1, Math.floor(pane * dpr / 560)));
+  const pane = wide ? vw - cards[1].getBoundingClientRect().width - vw * .05 : vw; far = Math.max(1, wide ? Math.min(near - 1, Math.floor(pane * dpr / 560)) : Math.min(near, Math.round(pane * dpr / 390)));
   // The middle of the free space beside or above each card, in page pixels.
   focus = cards.map((c, i) => { const r = c.getBoundingClientRect(); return i === 0 ? (wide ? [vw * .76, vh * .56] : [vw / 2, (r.bottom - r.top + cardTops[0] + vh) / 2 + 10]) : wide ? [(vw - r.width - vw * .05) / 2, (vh + nav) / 2] : [vw / 2, (nav + cardTops[i]) / 2]; });
-  scale = 0;
+  const zoom = i => wide || !BOX[i] ? near : clamp(Math.floor(Math.min(vw * dpr / BOX[i][0], (cardTops[i] - nav) * dpr / BOX[i][1])), near, Math.floor(near * 1.75)); zooms = cards.map((_, i) => zoom(i)); scale = 0;
+  // Measure everything first: changing one step while measuring the next makes the browser lay out the page again each time.
+  cards.forEach((c, i) => { c.closest('.step').style.scrollMarginTop = `${margins[i]}px`; });
 }
 function readU() {
   const s = scrollY;
@@ -294,18 +315,17 @@ function readU() {
   return anchors.length - 1;
 }
 let U = null;
-function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; const to = STOP[stop]; way = Math.abs(u - 3) < .3 && to < there - .02 ? -1 : 1; there = calm.matches || Math.abs(to - there) < .004 ? to : there + (to - there) * .07; draw(U, t); }
+function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; const to = STOP[stop]; way = Math.abs(u - 3) < .3 && to < there - .02 ? -1 : 1; there = calm.matches || Math.abs(to - there) < .004 ? to : there + (to - there) * .07; until = performance.now() + (unveiled ? 6 : 3); late = false; try { draw(U, t); } catch (e) { if (e !== HALT) throw e; cv.width = W; /* also forgets half-finished settings */ } until = Infinity; if (!late && !unveiled) { unveiled = true; cv.style.opacity = 1; } }
 // The night is one colour laid over the town: dusk, night, a red night while the diary is sold, then morning.
 const SKY = [[0, '#a58ab4'], [1, '#6a62a0'], [2, '#454f8c'], [4, '#3f3f78'], [5, '#454888'], [7, '#6a2c4c'], [10, '#642a48'], [11, '#4c5290'], [12.4, '#b48fa4'], [13.3, '#ffdcb8'], [14, '#ffffff']];
 function nightAt(u) { let i = 0; while (i < SKY.length - 2 && u > SKY[i + 1][0]) i++; return mix(SKY[i][1], SKY[i + 1][1], ramp01(u, SKY[i][0], SKY[i + 1][0])); }
 const NOTES = [[1.5, .7, '8:30', '#98a8b8'], [2.5, .7, '12:40', '#e8962a'], [1.0375, 1.7, '19:05', '#5cc0a8'], [2.0625, 1.7, '23:50', '#f0605a']];
 function draw(u, t) {
-  g = ctx; T = t; const i = Math.min(SCENE.length - 2, Math.floor(u)), f = ease(u - i), size = n => SCENE[n]?.[2] ? far : near, S = lerp(size(i), size(i + 1), f), a = look(i), b = look(i + 1), px = S / dpr;
+  g = ctx; T = t; const i = Math.min(SCENE.length - 2, Math.floor(u)), f = ease(u - i), size = n => SCENE[n]?.[2] ? far : zooms[n], S = lerp(size(i), size(i + 1), f), a = look(i), b = look(i + 1), px = S / dpr;
   if (S !== scale) { scale = S; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px'; }
   const cx = Math.round(lerp(a[0], b[0], f) - lerp(focus[i][0], focus[i + 1][0], f) / px), cy = Math.round(lerp(a[1], b[1], f) - lerp(focus[i][1], focus[i + 1][1], f) / px), seen = (x, y, w, h) => x + w > cx && x < cx + W && y + h > cy && y < cy + H;
   g.setTransform(1, 0, 0, 1, -cx, -cy); g.imageSmoothingEnabled = false;
-  let fresh = 0; // paint two new pieces of ground per frame at most, so a slow phone never waits for all of them
-  for (let j = Math.floor(cy / TILE); j * TILE < cy + H; j++) for (let k = Math.floor(cx / TILE); k * TILE < cx + W; k++) { const c = tile(k, j); if (c.paint && ++fresh > 2) R(k * TILE, j * TILE, TILE, TILE, GRASS[1]); else g.drawImage(ready(c), k * TILE, j * TILE); }
+  for (let j = Math.floor(cy / TILE); j * TILE < cy + H; j++) for (let k = Math.floor(cx / TILE); k * TILE < cx + W; k++) { const c = ready(tile(k, j)); if (c.paint) R(k * TILE, j * TILE, TILE, TILE, GRASS[1]); else g.drawImage(c, k * TILE, j * TILE); }
   FILL.forEach(([x, y, kind, k]) => { const X = sx(x, y), Y = sy(x, y); if (!seen(X - 40, Y - 60, 90, 110)) return; if (kind === 't') put(TREE[Math.abs(k) % 3], X - 15, Y - 37); else cottage(x, y, Math.abs(k) % 5); });
   const night = nightAt(u); if (u < 14) { g.save(); g.globalCompositeOperation = 'multiply'; R(cx, cy, W, H, night); g.restore(); }
   if (u < 12.8) FILL.forEach(([x, y, kind]) => { const X = sx(x + 20, y + 34), Y = sy(x + 20, y + 34, 8); if (kind === 'h' && seen(X - 24, Y - 24, 48, 48)) glow(X, Y, 22, '#6a4a1a', .7); });
@@ -318,27 +338,29 @@ function draw(u, t) {
     .sort((p, q) => p[0] - q[0]).forEach(([, fn, X, Y]) => { if (seen(sx(X, Y) - 150, sy(X, Y) - 190, 310, 260)) fn(u); });
   const web = Math.max(1 - Math.abs(u - 4) / .8, 0); if (web > 0) { g.globalAlpha = Math.min(1, web * 1.6); const [X, Y] = TOWER, to = [sx(X, Y), sy(X, Y, 118)]; EYEPOST.forEach(([c, r], n) => { const from = [sx(c * G, r * G - 21), sy(c * G, r * G - 21, 60)]; [0, 1].forEach(o => line([from[0], from[1] + o], [to[0], to[1] + o], '#ff5a4e')); for (let q = 0; q < 3; q++) { const p = loop(2.6, .25 + q * .25, 0) + (calm.matches ? 0 : q / 3 + n / 5), v = p % 1; R(lerp(from[0], to[0], v) - 3, lerp(from[1], to[1], v) - 3, 7, 7, '#ffe894'); } }); g.globalAlpha = 1; }
   overlay(u, cx, cy);
-  labels.forEach(l => { const on = u >= l.a[0] && u <= l.a[1] && l.x > cx && l.x < cx + W; l.el.classList.toggle('on', on); if (!on) return; const hw = l.el.offsetWidth / 2, X = clamp((l.x - cx) * px, hw + 6, innerWidth - hw - 6); l.el.style.transform = `translate(${Math.round(X - hw)}px,${Math.round((l.y - cy) * px - 14)}px)`; });
+  labels.forEach(l => { const on = u >= l.a[0] && u <= l.a[1] && l.x > cx && l.x < cx + W; l.el.classList.toggle('on', on); if (!on) return; const hw = l.el.offsetWidth / 2, X = clamp((l.x - cx) * px, hw + 6, innerWidth - hw - 6); l.el.style.transform = `translate(${Math.round(X - hw)}px,${Math.round(Math.max((l.y - cy) * px - 14, 62))}px)`; });
 }
 // Somebody very large stands behind the town whenever the reader sees all of it.
 let gloom = -1;
 function giant(u) { const a = Math.max(1 - Math.abs(u - 4) * 1.6, 1 - Math.abs(u - 7) * 1.6); if (a <= 0) return; const X = sx(1.55 * G, .2 * G), Y = sy(1.55 * G, .2 * G) + 50; g.save(); g.globalAlpha = clamp(a * 2); g.translate(X, Y); g.scale(7, 7); coat(true); g.restore(); glow(X - 14, Y - 189, 70, '#b01020', a); }
 // What the tracker writes on the map. It keeps its size when the map gets smaller.
-function overlay(u, cx, cy) { const r = near / scale, big = (x, y, fn) => { g.setTransform(r, 0, 0, r, Math.round(x - cx), Math.round(y - cy)); fn(); }, at7 = 1 - Math.abs(u - 7) * 3, at4 = 1 - Math.abs(u - 4) * 3;
+function overlay(u, cx, cy) { const unit = Math.max(near, scale), r = unit / scale, big = (x, y, fn) => { g.setTransform(r, 0, 0, r, Math.round(x - cx), Math.round(y - cy)); fn(); }, at7 = 1 - Math.abs(u - 7) * 3, at4 = 1 - Math.abs(u - 4) * 3;
   if (at4 > 0) { g.globalAlpha = clamp(at4 * 2); big(sx(...TOWER), sy(...TOWER, 142), () => plate('ONE COMPANY', 0, -10, '#b3202a')); Object.values(SITES).map(([c, q, s]) => [s, c, q]).forEach(([s, c, q]) => big(sx(c * G, q * G), sy(c * G, q * G - 53, 96), () => plate(s, 0, -9, '#0f1d33'))); g.globalAlpha = 1; }
   if (at7 > 0) { g.globalAlpha = clamp(at7 * 2); const spot = ([c, q]) => [sx(c * G, q * G), sy(c * G, q * G, 40)], mid = [sx(2, 2) + 70, sy(2.3 * G, 2.3 * G) + (wide ? 26 : -66)]; g.setTransform(1, 0, 0, 1, -cx, -cy); NOTES.forEach(n => [0, 1, 2].forEach(o => { const [x, y] = spot(n); line([x, y + o], [mid[0], mid[1] + o], '#ff5a4e'); }));
     NOTES.forEach((n, i) => { const [x, y] = spot(n), what = GUESS[guess][i + 1]; big(x, y, () => { paper(-21, -30, 42, 25); R(-21, -30, 42, 9, n[3]); text(n[2], -n[2].length * 2, -28, '#0f1d33'); text(what, -what.length * 2, -16, '#0f1d33'); R(-1, -5, 2, 5, '#ffffff'); disc(0, 0, 2, 2, '#e0202c'); }); }); big(...mid, () => { const s = GUESS[guess][0], w = s.length * 8 + 14; glow(0, 0, 70, '#8a1020', .9); R(-w / 2 - 1, -21, w + 2, 42, '#0d1220'); R(-w / 2, -20, w, 40, '#b3202a'); R(-w / 2, -20, w, 1, '#ff8a7a'); text('THEIR GUESS:', -24, -14, '#ffffff'); g.save(); g.translate(-s.length * 4, 0); g.scale(2, 2); text(s, 0, 0, '#ffffff'); g.restore(); }); g.globalAlpha = 1; }
   if (u > 1.8 && u < 11.5 && at7 < 0 && Math.abs(u - 5) > .5) { const [x, y] = along(odo(u)), q = 27 + (calm.matches ? 0 : Math.round(Math.sin(T * 2) * 2)); g.globalAlpha = clamp((u - 1.8) * 4); big(sx(x, y), sy(x, y, 8), () => { [-1, 1].forEach(a => [-1, 1].forEach(b => { R(a > 0 ? q - 8 : -q, b * q - (b > 0 ? 2 : 0), 8, 2, '#ff2a2a'); R(a > 0 ? q - 2 : -q, b > 0 ? q - 8 : -q, 2, 8, '#ff2a2a'); })); plate('FOUND SAM', 0, q + 3, '#b3202a'); }); g.globalAlpha = 1; } // the watcher has locked on
-  const dread = u < 12 ? clamp(.35 + u * .08, 0, .85) : clamp(1 - (u - 12) / 1.2); if (dread !== gloom) { gloom = dread; $('#view').style.setProperty('--dread', dread); }
-  if (u > .6) { const n = tagsAt(u), end = u > 13.5; g.setTransform(r, 0, 0, r, 0, 0); const X = 8, Y = wide ? Math.floor(vh * dpr / near) - 34 : Math.ceil(56 * dpr / near) + 6; R(X, Y, 82, 26, '#0d1220'); R(X + 1, Y + 1, 80, 24, end ? '#1b2433' : '#3a1420'); R(X + 1, Y + 1, 80, 1, end ? '#66758a' : '#b3202a'); disc(X + 8, Y + 8, 2, 2, end ? '#66758a' : calm.matches || Math.sin(T * 3) > -.4 ? '#ff5a4e' : '#7a2a35'); text(end ? 'SIGNAL LOST' : 'LIVE MAP: SAM', X + 14, Y + 6, '#ffffff'); text(end ? 'SAM: AT HOME?' : u > 5.6 && u < 7.6 ? 'TAGS: 0 STILL SAM' : 'TAGS: ' + n, X + 5, Y + 16, end ? '#93cc52' : '#ffe894'); }
+  const dread = (wide ? 1 : .5) * (u < 12 ? clamp(.35 + u * .08, 0, .85) : clamp(1 - (u - 12) / 1.2)); if (dread !== gloom) { gloom = dread; $('#view').style.setProperty('--dread', dread); }
+  if (u > .6 && (wide || Math.abs(u - 2.5) < 1 || u > 13.5)) { const n = tagsAt(u), end = u > 13.5; g.setTransform(r, 0, 0, r, 0, 0); const X = 8, Y = wide ? Math.floor(vh * dpr / near) - 34 : Math.ceil(56 * dpr / unit) + 6; R(X, Y, 82, 26, '#0d1220'); R(X + 1, Y + 1, 80, 24, end ? '#1b2433' : '#3a1420'); R(X + 1, Y + 1, 80, 1, end ? '#66758a' : '#b3202a'); disc(X + 8, Y + 8, 2, 2, end ? '#66758a' : calm.matches || Math.sin(T * 3) > -.4 ? '#ff5a4e' : '#7a2a35'); text(end ? 'SIGNAL LOST' : 'LIVE MAP: SAM', X + 14, Y + 6, '#ffffff'); text(end ? 'SAM: AT HOME?' : u > 5.6 && u < 7.6 ? 'TAGS: 0 STILL SAM' : 'TAGS: ' + n, X + 5, Y + 16, end ? '#93cc52' : '#ffe894'); }
   g.setTransform(1, 0, 0, 1, 0, 0); }
 
+await breathe();
 /* ---------- buttons: which stop, which use, which repair, which disguise ---------- */
 const picks = { stop: v => { stop = v; }, ploy: v => { ploy = v; }, fix: v => { fix = v; }, myth: v => { myth = v; }, route: v => { route = v; detour(); }, guess: v => { guess = v; } };
 Object.entries(picks).forEach(([k, set]) => $$(`button[data-${k}]`).forEach(b => b.addEventListener('click', () => { const v = b.dataset[k]; set(v); $$(`button[data-${k}]`).forEach(o => o.setAttribute('aria-pressed', o === b)); $$(`p[data-${k}]`).forEach(p => p.hidden = p.dataset[k] !== v); refit(); })));
 
+await breathe();
 /* ---------- Sam's car drives along the top to show how far you are ---------- */
-const roll = $('#roll'); roll.width = 19; roll.height = 12; g = roll.getContext('2d'); R(4, 0, 9, 5, '#f6c64d'); R(5, 1, 3, 3, '#16355c'); R(9, 1, 3, 3, '#16355c'); R(0, 4, 19, 5, '#f6c64d'); R(0, 4, 19, 1, '#fff6cf'); [5, 14].forEach(x => { disc(x, 9, 3, 2, '#0d1220'); R(x - 1, 8, 2, 2, '#ccd6de'); });
+await breathe(); const roll = $('#roll'); roll.width = 19; roll.height = 12; g = pen(roll); R(4, 0, 9, 5, '#f6c64d'); R(5, 1, 3, 3, '#16355c'); R(9, 1, 3, 3, '#16355c'); R(0, 4, 19, 5, '#f6c64d'); R(0, 4, 19, 1, '#fff6cf'); [5, 14].forEach(x => { disc(x, 9, 3, 2, '#0d1220'); R(x - 1, 8, 2, 2, '#ccd6de'); }); await breathe();
 // Stop at each visible section link; hide the car when that link is inside a closed phone menu.
 const track = () => {
   const max = document.documentElement.scrollHeight - innerHeight, visible = a => a.getClientRects().length && getComputedStyle(a).visibility === 'visible';
@@ -359,8 +381,8 @@ pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; st
 $('#links').addEventListener('click', e => { if (e.target.closest('a')) $('#links').hidePopover?.(); });
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); detour(); } }, { rootMargin: '400px' }).observe($('#detour')); // drawn only when it is near
 const refit = () => { layout(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
-addEventListener('load', refit); document.fonts?.ready.then(refit);
+let fit = 0; const refitSoon = () => { fit ||= requestAnimationFrame(() => { fit = 0; refit(); }); }; addEventListener('load', refitSoon); document.fonts?.ready.then(refitSoon);
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(stage);
-refit(); requestAnimationFrame(frame);
-const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const until = performance.now() + Math.min(5, d.timeRemaining()); while (unpainted.length && performance.now() < until) ready(unpainted.shift()); if (unpainted.length) idle(rest); }; idle(rest);
+await breathe(); refit(); requestAnimationFrame(frame);
+const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const end = performance.now() + Math.min(5, d.timeRemaining()); while (unpainted.length && performance.now() < end) { const c = unpainted[0]; c.paint?.(end); if (!c.paint) unpainted.shift(); } if (unpainted.length) idle(rest); }; idle(rest);
 })();

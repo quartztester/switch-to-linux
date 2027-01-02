@@ -62,7 +62,7 @@ travels the whole way.
    Docker flaw and its fix) and what a campaign says about people and money, which is always attributed to the campaign.
 
 **Page order**, one line of thought: what Linux is, its story, choosing a version and desktop, worries (C: drive, games, apps,
-names, surprises, terminal, questions), try it, when something breaks, get help, why free software matters, swap your apps, self-hosting, side trips.
+names, surprises, terminal, questions), try it, when something breaks, why free software matters, swap your apps, self-hosting, side trips, your next step (`#help`: one thing to do today, then where to get help).
 
 ## Ideas backlog (add later, keep simple)
 
@@ -74,6 +74,18 @@ names, surprises, terminal, questions), try it, when something breaks, get help,
 
 Deliberately left out (too deep for this page): window managers vs desktop environments, Distrobox, stable vs
 bleeding edge. Package managers, systemd and Wayland appear only in the optional section.
+
+## Corrected on 2 January 2027
+
+- Mint 27 has a new installer. Automated Installation erases the whole disk, and it doesn't resize partitions. Keeping Windows means Manual Partitioning.
+  "Encrypt the system partition" works only with Automated Installation: [Mint's install guide](https://linuxmint-installation-guide.readthedocs.io/en/latest/install.html).
+- Most of Mint 27's packages come from Ubuntu: [Mint](https://linuxmint.com/download_all.php). The gem map has a road for it.
+- Start-up menu: Shift on BIOS, Esc on UEFI: [Ubuntu](https://wiki.ubuntu.com/RecoveryMode).
+- Linux had 7.72% of desktop use in December 2026: [StatCounter](https://gs.statcounter.com/os-market-share/desktop/worldwide).
+- Kernel 7.3 had 232 employers, with AMD, Intel and Google first: [LWN](https://lwn.net/Articles/1100241/).
+- Wayland is a protocol. The desktop draws the windows: [Wayland](https://wayland.freedesktop.org/). Mint 27 still starts with X11.
+- The first kernel license allowed sharing but not selling. The first BSD (1978) was a set of add-ons to Unix.
+- **Goes out of date fastest:** Mint's installer, Superlight's name, desktop share, M3 support.
 
 ## Verified facts used (Dec 2026)
 
@@ -166,12 +178,12 @@ bleeding edge. Package managers, systemd and Wayland appear only in the optional
   An AppImage is one app in one file ([AppImage](https://docs.appimage.org/introduction/concepts.html)).
 - Shops: Ubuntu's App Center handles snaps and .deb packages, not Flatpaks ([OMG! Ubuntu](https://www.omgubuntu.co.uk/2026/03/ubuntu-app-center-deb-management), March 2026).
   Fedora offers Flathub once third-party software is switched on ([Fedora](https://fedoraproject.org/wiki/Changes/UnfilteredFlathub)). That page is from 2022, so check it on a current Fedora.
-- Repairs: "Advanced options" in the start-up menu lists the installed kernels, left Shift shows the menu, and updates can bring regressions
+- Repairs: "Advanced options" in the start-up menu lists the installed kernels, left Shift (BIOS) or Esc (UEFI) shows the menu, and updates can bring regressions
   ([Mint user guide](https://linuxmint-user-guide.readthedocs.io/en/latest/mintupdate.html)). Compatibility mode ([Mint](https://linuxmint-installation-guide.readthedocs.io/en/latest/boot_options.html)).
   Windows can overwrite the boot order ([Mint](https://linuxmint-installation-guide.readthedocs.io/en/latest/multiboot.html)). Timeshift covers system files and restores from a live USB
   ([Timeshift](https://github.com/linuxmint/timeshift)). System Information replaced System Reports in Mint 22.3 ([Mint](https://www.linuxmint.com/rel_zena_whatsnew.php)).
   Mint now removes old kernels by itself ([August 2026](https://www.omgubuntu.co.uk/2026/08/linux-mint-deletes-old-kernels-automatically)), so the page says it "usually" keeps one.
-- Linux had 6.12% of desktop use in [StatCounter](https://gs.statcounter.com/os-market-share/desktop/worldwide), November 2026.
+- Linux had 7.72% of desktop use in [StatCounter](https://gs.statcounter.com/os-market-share/desktop/worldwide), December 2026.
 - Omarchy: the default user was in the `docker` group, which gives root, until 4.0.1 on 25 August 2026
   ([finder's report](https://0xcc.io/posts/omarchy-root-creds/), [release notes](https://github.com/omacom/omarchy/releases/tag/v4.0.1)). The firewall finding is from
   [マリウス's review](https://xn--gckvb8fzb.com/a-word-on-omarchy/) of v3.0.2, which adds that v3.1.0 appears to fix it. "Everything happens via the keyboard" is from Omarchy's

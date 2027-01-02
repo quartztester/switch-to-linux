@@ -2,8 +2,11 @@
    (u = 3 means step 3 is in place, 3.5 is halfway to step 4). Every drawing is a function of u.
    World units are art pixels. y = 0 is the ground, negative is up. Below the house is the inside of the server.
    The helpers, the penguin, the sky sprites and the camera come from ../linux-free-software/world.js. */
-(() => {
+(async () => {
 'use strict';
+// The words come first: this waits until the browser says it has shown them, and then hands control back now and then, so a slow phone never freezes.
+// Touching a canvas earlier makes the page wait for the graphics process to start.
+const breathe = () => new Promise(go => setTimeout(go)); await new Promise(go => { new PerformanceObserver(go).observe({ type: 'paint', buffered: true }); setTimeout(go, 1000); }); await breathe();
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -22,14 +25,21 @@ const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), a = ease
   return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), a), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), a), b); };
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(lerp(v, q[i], t)).toString(16).padStart(2, '0')).join(''); };
+// Drawn in software: these pictures are tiny, and starting the graphics card would freeze a slow phone for a moment.
+const pen = c => c.getContext('2d', { willReadFrequently: true });
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // Painting every sprite at once would freeze a phone, so each waits until it is first drawn or the browser is idle.
-const unpainted = [], ready = c => { c.paint?.(); return c; };
+// A frame paints until `until` at most and goes on in the next one. `late` says that something in this frame isn't painted yet.
+// Until the first whole picture (`unveiled`), a frame stops at that point, because nobody can see it yet.
+let until = Infinity, late = false, unveiled = false;
+const HALT = {}, unfinished = () => { late = true; if (!unveiled) throw HALT; };
+const unpainted = [], ready = c => { if (c.paint) { c.paint(until); if (c.paint) unfinished(); } return c; };
 function make(w, h, fn) { // fn(x, y) returns '#rrggbb' or null
-  const c = canvas(w, h); unpainted.push(c); c.paint = () => { c.paint = null; const g = c.getContext('2d'), im = g.createImageData(w, h);
-  const seen = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
-    const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; }
-  g.putImageData(im, 0, 0); }; return c;
+  const c = canvas(w, h), seen = {}; unpainted.push(c); let y = 0, im; c.paint = until => { // stops between rows when its time is up
+    for (; y < h; y++) { if (performance.now() > until) return; im ||= pen(c).createImageData(w, h); for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
+      const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; } }
+    pen(c).putImageData(im, 0, 0); im = c.paint = null; };
+  return c;
 }
 const shade = (pal, v, x, y, d = .8) => pal[clamp(Math.floor(v * pal.length + bay(x, y) * d), 0, pal.length - 1)];
 const lit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return clamp((-nx * .5 - ny * .65 + nz * .57) * .55 + .42); };
@@ -58,7 +68,7 @@ function tux(x, y, t, wave) { // feet at (x, y)
   R(x - 13, y - 17, 3, 9, '#161e30'); if (wave) { R(x + 9, y - 19 - hop, 5, 3, '#161e30'); R(x + 12, y - 25 - hop * 2, 3, 8, '#161e30'); } else R(x + 10, y - 17, 3, 9, '#161e30');
 }
 const glowCache = {};
-function glow(x, y, r, c, a = 1) { const k = c + r, tint = [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6))); const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6;
+function glow(x, y, r, c, a = 1) { const k = c + r; let tint; const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6; tint ||= [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6)));
     const q = Math.floor(v * 6 + bay(i, j) + .5); return q > 0 ? tint[q] : null; });
   g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; put(s, x - r, y - r); g.restore(); }
 const cloud = (w, h, seed) => { const l = []; for (let i = 0; i < 13; i++) { const k = i / 12; l.push([w * (.13 + k * .74), h * .72 - Math.sin(k * 3.14) * h * .28 * hash(i, seed), h * (.18 + .2 * hash(seed, i) * Math.sin(k * 3.14) + .06)]); } return s => make(w, h, (x, y) => { if (y > h * .84) return null; let o = null; for (const [bx, by, r] of l) { const dx = (x - bx) / (r * 1.5), dy = (y - by) / r; if (dx * dx + dy * dy < 1) o = shade(s, lit(dx * .8, dy) + .08, x, y); } return o; }); };
@@ -77,6 +87,7 @@ const thread = (a, b, sag, p) => { const x = lerp(a[0], b[0], p), y = lerp(a[1],
 const spin = (a, b, sag, c) => { const n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1])); for (let i = 0; i <= n; i++) { const [x, y] = thread(a, b, sag, i / n); R(x, y, 1, 1, c); } };
 const hut = (x, y, c) => { x = Math.round(x); y = Math.round(y); for (let i = 0; i < 6; i++) R(x - 1 - i, y - 9 + i, 2 + i * 2, 1, c); R(x - 5, y - 3, 10, 8, '#ccd6de'); R(x + 3, y - 3, 2, 8, '#98a8b8'); R(x - 3, y - 1, 3, 3, '#f6c64d'); R(x + 1, y, 2, 5, '#5b3a22'); };
 
+await breathe();
 /* ---------- parts of the town ---------- */
 const NIGHTWOOD = ['#141c30', '#1f2b45', '#2e3f5c', '#455a76', '#6b8199'], WARM = ['#2a1a1c', '#4a2c22', '#74482b', '#a86d3a', '#d79a54', '#f3c67c'], STONE = ['#1a2036', '#2a3450', '#3f4d6b', '#5b6c89', '#8193a8', '#b3c1cc'], TEAL = ['#10262c', '#1a3b40', '#2a5857', '#437a70', '#74a488', '#b9d09c'], PLUM = ['#1a1428', '#2b2140', '#43335c', '#62507c', '#8d799f', '#c8b3b8'], DAYSTONE = ['#5b6c89', '#7688a0', '#94a5b5', '#b3c1cc', '#d3dde2', '#eef3f3'];
 // Walls are laid in courses. Light is worked out once per block, so it falls in blocks and never in noise.
@@ -129,6 +140,7 @@ function counter() { const X = -440; contact(X - 98, 0, 196); put(CAFE, X - 95, 
   R(X - 80, -26, 160, 26, WOOD[2]); for (let i = 0; i < 10; i++) R(X - 80 + i * 16, -24, 1, 24, WOOD[0]); R(X - 84, -29, 168, 4, WOOD[4]); R(X - 84, -29, 168, 1, '#efc584'); laptop(X + 42, -29); R(X + 16, -32, 9, 3, '#f6c64d'); R(X + 20, -34, 1, 2, '#fff6cf');
   person(X - 88, 0, '#2f6fa0', '#5b3520', '#e8b98a'); const p = loop(5, .1), q = p < .45 ? p / .45 : p < .55 ? 1 : 1 - (p - .55) / .45, x = lerp(X - 74, X + 24, ease(clamp(q))); if (p < .5) call(x + 4, -44 - Math.sin(q * 3.14) * 6, 'PHOTO?'); else { R(x - 10, -31, 20, 2, '#ffffff'); R(x - 6, -42, 12, 11, '#ffffff'); R(x - 5, -41, 10, 7, '#3a9cd0'); R(x - 5, -37, 10, 3, '#57a644'); } if (calm.matches) { R(X - 60, -31, 20, 2, '#ffffff'); R(X - 56, -42, 12, 11, '#ffffff'); R(X - 55, -41, 10, 7, '#3a9cd0'); R(X - 55, -37, 10, 3, '#57a644'); } }
 
+await breathe();
 /* ---------- 0, 3, 9, 10: home ---------- */
 const FACE = wall(112, 60, NIGHTWOOD, 6, 34, [[22, 26, 44, .55], [90, 26, 40, .4]], .26), INSIDE = wall(112, 60, WARM, 7, 28, [[56, 4, 78, .75]], .2), TILES = roof(140, 46, ROOFRED), LOFT = roof(140, 46, ['#3a2320', '#5a3828', '#7d3344', '#a94a4c', '#d5735c'], true);
 const BASE = wall(120, 8, STONE, 4, 12, [], .4);
@@ -180,6 +192,7 @@ function board(u) { const X = 175, k = ease(ramp01(u, 7.55, 7.95)); contact(X - 
 const LINE = [[634, -84, 5], [548, -90, 7], [488, -100, 0], [312, -100, 5], [282, -90, 6], [200, -98, 0], [150, -98, 5], [98, -90, 6], [58, -64, 0]];
 function wires(u) { if (u > 12.8) return; [548, 282, 98].forEach(x => pole(x)); LINE.slice(1).forEach(([x, y], i) => { const [a, b, sag] = LINE[i]; if (sag) line([a, b], [x, y], '#7f91aa', sag); }); }
 
+await breathe();
 /* ---------- 9: inside the server, a receptionist ---------- */
 const HALL = wall(250, 108, PLUM, 9, 24, [[118, 26, 50, .5], [172, 26, 50, .5], [226, 26, 50, .5], [30, 30, 60, .45]], .16);
 const tube = P => P.slice(1).forEach((b, i) => { const a = P[i], x = Math.min(a[0], b[0]) - 5, y = Math.min(a[1], b[1]) - 5, w = Math.abs(a[0] - b[0]) + 10, h = Math.abs(a[1] - b[1]) + 10; R(x, y, w, h, '#54657e'); R(x + 1, y + 1, w - 2, h - 2, '#1b2c44'); if (w > h) for (let q = x + 8; q < x + w; q += 22) R(q, y, 3, h, '#c98a1c'); else for (let q = y + 8; q < y + h; q += 22) R(x, q, w, 3, '#c98a1c'); });
@@ -251,7 +264,8 @@ const WEB = [0, -192], spot = (i, r) => { const a = i / 9 * 6.2832 - 1.57; retur
 const droop = (a, b, p, s) => { const x = lerp(a[0], b[0], p), y = lerp(a[1], b[1], p), k = Math.sin(p * 3.1416) * s; return [lerp(x, WEB[0], k), lerp(y, WEB[1], k)]; };
 const NODE = [(x, y) => cottage(x, y, '#cf3a3f'), (x, y) => laptop(x, y + 8), (x, y) => handheld(x - 3, y - 4), (x, y) => cottage(x, y, '#3a7fc0'), (x, y) => { R(x - 8, y - 14, 16, 22, '#3f4d6b'); R(x - 8, y - 14, 16, 1, '#b3c1cc'); for (let i = 0; i < 12; i++) R(x - 6 + (i % 3) * 5, y - 11 + Math.floor(i / 3) * 5, 2, 2, '#f6c64d'); }, (x, y) => laptop(x, y + 8), (x, y) => cottage(x, y, '#57a644'), (x, y) => handheld(x - 3, y - 4, '#f6c64d'), (x, y) => cottage(x, y, '#e8962a')];
 const cottage = (x, y, c) => { for (let i = 0; i < 7; i++) R(x - 1 - i, y - 9 + i, 2 + i * 2, 1, c); R(x - 6, y - 2, 12, 9, '#ccd6de'); R(x + 4, y - 2, 2, 9, '#98a8b8'); R(x - 4, y, 4, 4, '#ffd76a'); R(x + 1, y + 1, 3, 6, '#5b3a22'); };
-function skyweb(u) { const a = 1 - ramp01(u, 1.35, 1.75); if (a <= 0) return; g.save(); g.globalAlpha = a; for (let i = 0; i < 9; i++) { line(WEB, spot(i, 1), '#5f7ea8'); RINGS.forEach(r => { const A = spot(i, r), B = spot((i + 1) % 9, r), n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1])); for (let q = 0; q <= n; q++) R(...droop(A, B, q / n, .14), 1, 1, '#bcd0ea'); }); } line([WEB[0], WEB[1]], [36, -118], '#ffe894', 0);
+let net; const threads = () => { if (!net) { net = canvas(260, 160); const old = g; g = pen(net); g.translate(130 - WEB[0], 80 - WEB[1]); for (let i = 0; i < 9; i++) { line(WEB, spot(i, 1), '#5f7ea8'); RINGS.forEach(r => { const A = spot(i, r), B = spot((i + 1) % 9, r), n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1])); for (let q = 0; q <= n; q++) R(...droop(A, B, q / n, .14), 1, 1, '#bcd0ea'); }); } g = old; } return net; }; // thousands of dots that never move, so they are drawn once
+function skyweb(u) { const a = 1 - ramp01(u, 1.35, 1.75); if (a <= 0) return; g.save(); g.globalAlpha = a; g.drawImage(threads(), WEB[0] - 130, WEB[1] - 80); line([WEB[0], WEB[1]], [36, -118], '#ffe894', 0);
   for (let i = 0; i < 16; i++) { const r = RINGS[i % 3], [x, y] = droop(spot(i % 9, r), spot((i + 1) % 9, r), loop(3 + i % 4, .5, hash(i, 92)), .14); R(x - 1, y - 1, 3, 3, i % 2 ? '#ffe894' : '#76c8e8'); } const q = loop(2.4, .5); R(lerp(WEB[0], 36, q) - 1, lerp(WEB[1], -118, q) - 1, 3, 3, '#ffffff'); NODE.forEach((f, i) => f(...spot(i, 1).map(Math.round))); g.restore(); }
 // The internet runs under the road. Its lights stop during the outage.
 const ROCKS = [0, 1, 2, 3].map(i => { const r = 4 + i * 2; return make(r * 3, r * 2, (x, y) => { const a = (x + .5 - r * 1.5) / (r * 1.5), b = (y + .5 - r) / r, f = Math.abs(a) ** 2.6 + Math.abs(b) ** 2.6; return f > 1 - hash(x >> 1, i) * .12 ? null : ['#2b3040', '#434d60', '#657286', '#93a0ac'][clamp(Math.floor((.62 - b * .5 - a * .25) * 4), 0, 3)]; }); });
@@ -259,6 +273,7 @@ function under(cx, u) { for (let k = Math.floor(cx / 46) - 1; k * 46 < cx + W; k
   R(cx, 68, W, 7, '#0d1220'); R(cx, 69, W, 5, '#33415a'); R(cx, 69, W, 1, '#66758a'); for (let k = Math.floor(cx / 80); k * 80 < cx + W; k++) R(k * 80, 66, 5, 11, '#54657e'); if (!out(u)) for (let k = Math.floor((cx - 60) / 60); k * 60 < cx + W; k++) { const x = k * 60 + loop(2.4, .3) * 60; R(x, 71, 5, 2, k & 1 ? '#ffe894' : '#76c8e8'); } }
 const PLACES = [[-780, 160, 120, depot], [-440, 110, 120, counter], [640, 130, 120, friend], [400, 100, 130, office], [175, 110, 120, board], [960, 140, 130, cage], [1290, 90, 160, signs], [1620, 110, 130, plots], [1960, 130, 130, keepers], [2300, 125, 110, pots], [2700, 170, 110, village]];
 
+await breathe();
 /* ---------- small pictures below the story ---------- */
 const web = own => t => { const N = [0, 1, 2, 3, 4, 5, 6, 7], C = ['#cf3a3f', '#3a7fc0', '#57a644', '#e8962a', '#8a5cc7', '#3a9cd0', '#c98a1c', '#b3363c']; R(0, 0, 240, 130, '#081226'); for (let i = 0; i < 60; i++) R(hash(i, 90) * 240, hash(i, 91) * 100, 1, 1, i % 5 ? '#35507a' : '#fff6cf'); for (let x = 0; x < 240; x++) { const y = 116 + Math.round(Math.sin(x / 30) * 4); R(x, y, 1, 20, '#143a35'); R(x, y, 1, 1, '#2f7f3f'); }
   N.forEach(i => spin(knot(i, 1), HUB, 0, own ? '#5f7ea8' : '#a05560')); if (own) [1, .56].forEach(r => N.forEach(i => spin(knot(i, r), knot((i + 1) % 8, r), .12, '#a9c4e4')));
@@ -278,45 +293,53 @@ const SIGN = {
   chat() { R(1, 1, 14, 9, '#57a684'); R(3, 10, 3, 2, '#57a684'); R(3, 4, 9, 1, '#ffffff'); R(3, 6, 6, 1, '#ffffff'); R(8, 11, 11, 5, '#ccd6de'); R(15, 16, 2, 2, '#ccd6de'); },
   helm() { disc(10, 9, 8, 8, '#76a8f0'); disc(10, 9, 5, 5, '#0d1a33'); R(9, 0, 2, 18, '#76a8f0'); R(1, 8, 18, 2, '#76a8f0'); for (let i = 0; i < 12; i++) { R(4 + i, 3 + i, 1, 1, '#76a8f0'); R(15 - i, 3 + i, 1, 1, '#76a8f0'); } }
 };
-$$('[data-sign]').forEach(c => { g = c.getContext('2d'); SIGN[c.dataset.sign](); });
+$$('[data-sign]').forEach(c => unpainted.push({ paint() { this.paint = null; g = pen(c); SIGN[c.dataset.sign](); } })); // one by one, while the browser is idle
 const pics = $$('canvas[data-pic]'), seen = new Set(); let ptick = 0;
-const drawPic = (c, t) => { T = t; g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); PICS[c.dataset.pic](t); };
+const drawPic = (c, t) => { T = t; g = pen(c); g.clearRect(0, 0, c.width, c.height); PICS[c.dataset.pic](t); };
 const drawPics = ms => { requestAnimationFrame(drawPics); if (calm.matches || ms - ptick < 48) return; ptick = ms; seen.forEach(c => drawPic(c, ms / 1000)); };
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.add(e.target); drawPic(e.target, performance.now() / 1000); } else seen.delete(e.target); }), { rootMargin: '80px' });
 pics.forEach(c => io.observe(c));
 
+await breathe();
 /* ---------- camera, labels, loop ---------- */
-const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
+const stage = $('#stage'), cv = $('#world'), ctx = pen(cv), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 // Where the camera looks at each step, in order. Adding a step in the middle shifts everything after it.
 const SCENE = [[0, -176], [0, -182], [-780, -58], [-780, -78], [-780, -78], [-440, -48], [0, -52], [-52, -54], [620, -46], [400, -52], [175, -50], [0, 172], [0, 342], [-90, -14], [-84, -46], [960, -50], [1290, -66], [1620, -44], [1960, -50], [2300, -42], [2700, -42]];
-let W, H, px, wide, anchors, ends, cams, visible = true;
+let W, H, vw, vh, dpr, px, wide, anchors, ends, cams, zooms, scale = 0, visible = true;
 const upright = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
+// On an upright screen the picture keeps this much room, in art pixels. A card too tall for the rest starts below it and scrolls up over it. Some scenes need more: AIR.
+// On an upright screen the camera moves closer until the subject fills the space above the card. Its size in art pixels: width, height, and how far its middle lies to the right of the scene's.
+const BOX = { 5: [205, 120], 6: [135, 150], 7: [205, 140], 8: [185, 130, 40], 9: [185, 125], 10: [180, 150], 17: [210, 125], 19: [230, 105] };
+const AIR = { 3: 190, 10: 190, 13: 220, 14: 190, 18: 200 };
 function layout() {
-  const dpr = devicePixelRatio || 1, vw = innerWidth, vh = $('#view').clientHeight;
+  dpr = devicePixelRatio || 1; vw = innerWidth; vh = $('#view').clientHeight;
   wide = !upright.matches;
   const k = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.max(1, Math.round(vw * dpr / 262)));
-  px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
+  px = k / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px);
   const top = stage.getBoundingClientRect().top + scrollY, nav = 56, gap = 12, safeTop = nav + gap, safeBottom = vh - gap;
   const cardTops = [];
-  anchors = []; ends = [];
+  anchors = []; ends = []; const margins = [];
   cards.forEach((c, i) => {
     const r = c.getBoundingClientRect(), y = r.top + scrollY, h = r.height, step = c.closest('.step'), stepTop = step.getBoundingClientRect().top + scrollY;
-    let startTop, start, end;
+    const clear = wide ? safeTop : clamp(nav + (AIR[i] || 165) * px, vh * .44, vh * .62); let startTop, start, end;
     if (i === 0) { start = top; end = Math.max(start, y + h - safeBottom); startTop = y - stepTop; }
     else {
       const centeredTop = wide ? (vh + nav - h) / 2 : vh - h - gap;
-      if (h <= safeBottom - safeTop) { startTop = centeredTop; start = end = y - startTop; }
+      if (h <= safeBottom - clear) { startTop = centeredTop; start = end = y - startTop; }
       else {
         // A tall card cannot fit below the picture. Start with its heading visible, then let
         // the page scroll it naturally while keeping this scene still until the card is read.
-        startTop = wide ? safeTop : Math.max(safeTop, vh * .35);
+        startTop = clear;
         start = y - startTop; end = y + h - safeBottom;
       }
     }
     cardTops.push(startTop); anchors.push(start); ends.push(end);
-    step.style.scrollMarginTop = `${stepTop - start}px`;
+    margins.push(stepTop - start);
   });
-  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : Math.max(H * .77, (r.bottom + scrollY + 115) / px); } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x - fx, y - fy]; });
+  cams = cards.map((c, i) => { const r = c.getBoundingClientRect(); const [x, y] = SCENE[i]; let fx, fy; if (i === 0) { fx = wide ? W * .73 : W / 2; fy = wide ? H * .6 : Math.max(H * .77, (r.bottom + scrollY + 115) / px); } else if (wide) { fx = Math.max(130, (vw - r.width - vw * .05) / 2 / px); fy = (vh + nav) / 2 / px; } else { fx = W / 2; fy = (nav + cardTops[i]) / 2 / px; } return [x + (wide ? 0 : BOX[i]?.[2] || 0), y, fx * px, fy * px]; }); // a place in the world, and where on the screen it goes
+  const zoom = i => wide || !BOX[i] ? k : clamp(Math.floor(Math.min(vw * dpr / BOX[i][0], (cardTops[i] - nav) * dpr / BOX[i][1])), k, Math.floor(k * 1.75)); zooms = cards.map((_, i) => zoom(i)); scale = 0;
+  // Measure everything first: changing one step while measuring the next makes the browser lay out the page again each time.
+  cards.forEach((c, i) => { c.closest('.step').style.scrollMarginTop = `${margins[i]}px`; });
 }
 function readU() {
   const s = scrollY;
@@ -328,38 +351,43 @@ function readU() {
   return anchors.length - 1;
 }
 let U = null;
-function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; draw(U, t); }
+function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; until = performance.now() + (unveiled ? 6 : 3); late = false; try { draw(U, t); } catch (e) { if (e !== HALT) throw e; cv.width = W; /* also forgets half-finished settings */ } until = Infinity; if (!late && !unveiled) { unveiled = true; cv.style.opacity = 1; } }
+const hills = canvas(1, 1); let hillKey; // drawn again only when the camera moves
 const HILLS = [[.2, 58, 40, 90, 11], [.4, 36, 26, 52, 23], [.65, 16, 14, 34, 37]];
 let sky, skyKey;
 function backdrop(cx, cy, u, t, day) { // night, then a storm, then sunrise
   const stops = [[0, '#081226', '#10294a', '#1f4a6c'], [11.3, '#081226', '#10294a', '#1f4a6c'], [11.8, '#070d1a', '#141f33', '#26364c'], [12.3, '#070d1a', '#141f33', '#26364c'], [12.6, '#1b2f5e', '#7a5a80', '#f0905c'], [13, '#2b78ab', '#8fb9bf', '#ffd191'], [14, '#3a9ad2', '#7cc4e2', '#c2ecf0'], [99, '#3a9ad2', '#7cc4e2', '#c2ecf0']]; let i = 0; while (i < stops.length - 2 && u > stops[i + 1][0]) i++;
   const q = Math.round(ramp01(u, stops[i][0], stops[i + 1][0]) * 40) / 40, key = [i, q, W, H].join();
   if (key !== skyKey) { skyKey = key; const A = rgb(mix(stops[i][1], stops[i + 1][1], q)), M = rgb(mix(stops[i][2], stops[i + 1][2], q)), B = rgb(mix(stops[i][3], stops[i + 1][3], q)), N = 12, cols = Array.from({ length: N + 1 }, (_, k) => A.map((v, c) => k < N * .55 ? lerp(v, M[c], k / N / .55) : lerp(M[c], B[c], (k / N - .55) / .45))); sky = g.createImageData(W, H);
-    for (let y = 0, o = 0; y < H; y++) { const v = y / H * N; for (let x = 0; x < W; x++, o += 4) { const c = cols[clamp(Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] + .5), 0, N)]; sky.data[o] = c[0]; sky.data[o + 1] = c[1]; sky.data[o + 2] = c[2]; sky.data[o + 3] = 255; } } }
+    const all = new Uint32Array(sky.data.buffer); for (let y = 0; y < H; y++) { const four = [0, 1, 2, 3].map(x => { const c = cols[clamp(Math.floor(y / H * N + BAYER[(y & 3) * 4 + x] + .5), 0, N)].map(Math.round); return (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; }); for (let x = 0, o = y * W; x < W; x++) all[o + x] = four[x & 3]; } }
   g.putImageData(sky, 0, 0); const clear = 1 - ramp01(u, 11.4, 11.8);
   if (clear > 0) { g.globalAlpha = clear; for (let k = 0; k < 110; k++) { const sx = Math.floor((hash(k, 1) * W * 1.4 - cx * .06 + W * 14) % (W * 1.4)), sy = Math.floor(hash(k, 2) * H * .8), big = hash(k, 3) > .93; if (!calm.matches && hash(k, 6) > .8 && Math.sin(t * 2 + k) > .6) continue; R(sx, sy, 1, 1, big ? '#fff6cf' : '#8fb8cc'); if (big) { R(sx - 1, sy, 3, 1, '#8fb8cc'); R(sx, sy - 1, 1, 3, '#8fb8cc'); } } const mx = W * (wide ? .52 : .7) - cx * .03, my = wide ? 26 : 40; g.globalAlpha = clear * ramp01(u, 1.4, 1.9); glow(mx + 33, my + 33, 90, '#2f5a72', .7 * ramp01(u, 1.4, 1.9)); put(MOON, mx, my); g.globalAlpha = 1; }
   const sun = ramp01(u, 12.4, 13.4); if (sun > 0) { const sy = H * .8 - sun * H * .58; glow(W * .14, sy, 80, '#c98a40', .8); disc(W * .14, sy, 14, 14, '#fff6cf'); }
   for (let k = 0; k < 7; k++) { const c = CL[k % 3], p = .12 + hash(k, 12) * .15, sx = (((hash(k, 14) * (W + 260) + (calm.matches ? 0 : t * (1 + p * 9)) - cx * p) % (W + 260)) + W + 260) % (W + 260) - 160; g.globalAlpha = .85; put(day > .5 ? c.day : c.night, sx, 8 + k * H * .055); } g.globalAlpha = 1;
-  HILLS.forEach(([p, up, amp, wl, s], k) => { const base = -cy - up * .7, c = mix(mix('#16344e', '#0f2a3a', k / 2), mix('#8fc4cc', '#4d9a63', k / 2), day), c2 = mix(c, '#ffffff', .12); for (let x = 0; x < W; x++) { const y = Math.round(base - noise((x + cx * p) / wl + s, s) * amp - noise((x + cx * p) / 9 + s, s) * 3); R(x, y, 1, H - y, c); R(x, y, 1, 2, c2); } }); }
+  const view = [cx, cy, day, W, H].join(); if (view !== hillKey) { hillKey = view; hills.width = W; hills.height = H; const old = g; g = pen(hills); HILLS.forEach(([p, up, amp, wl, s], k) => { const base = -cy - up * .7, c = mix(mix('#16344e', '#0f2a3a', k / 2), mix('#8fc4cc', '#4d9a63', k / 2), day), c2 = mix(c, '#ffffff', .12); for (let x = 0; x < W; x++) { const y = Math.round(base - noise((x + cx * p) / wl + s, s) * amp - noise((x + cx * p) / 9 + s, s) * 3); R(x, y, 1, H - y, c); R(x, y, 1, 2, c2); } }); g = old; } g.drawImage(hills, 0, 0); }
 const TUFTS = Array.from({ length: 420 }, (_, i) => [-1060 + i * 9.5 + Math.round(hash(i, 50) * 7), hash(i, 52)]);
 function ground(cx, day) { const n = c => mix(mix(c, '#132444', .62), c, day), [a, b, c, r, r2, r3] = [LEAF[2], LEAF[4], LEAF[3], '#a08a6a', '#c4ae88', '#7d6a50'].map(n); R(cx, 0, W, 26, a); R(cx, 0, W, 2, b); R(cx, 8, W, 9, r); R(cx, 8, W, 1, r2); R(cx, 16, W, 1, r3); for (let x = Math.floor(cx / 13) * 13; x < cx + W; x += 13) { R(x, 11, 5, 1, r3); R(x + 6, 14, 4, 1, r2); }
   TUFTS.forEach(([x, k]) => { if (x < cx || x > cx + W) return; R(x, -2, 1, 3, b); R(x + 2, -1, 1, 2, c); R(x + 4, 20 + k * 4, 2, 1, c); if (k > .8) R(x, -3, 2, 2, n(k > .9 ? '#ffffff' : '#f6c64d')); }); }
 function soil(x0, y0) { const y1 = y0 + H; for (let ty = Math.floor(Math.max(y0, 24) / 256) * 256; ty < y1; ty += 256) for (let tx = Math.floor(x0 / 256) * 256; tx < x0 + W; tx += 256) { const cut = Math.max(0, 24 - ty); g.drawImage(ready(SOIL), 0, cut, 256, 256 - cut, tx, ty + cut, 256, 256 - cut); } for (let x = x0; x < x0 + W; x++) R(x, 24, 1, 1 + hash(x, 4) * 7, LEAF[1]); }
 function rain(cx, cy, t) { for (let i = 0; i < 120; i++) { const y = (hash(i, 61) * H + (calm.matches ? 0 : t * (170 + hash(i, 62) * 90))) % H, x = (hash(i, 63) * W + y * .25) % W; if (y + cy < 2 && !(x + cx > -66 && x + cx < 66 && y + cy > -104)) R(x + cx, y + cy, 1, 5, '#6f93b4'); } }
 // Steps 3 and 4 (the building goes bad, two kinds of internet) stay inside scene 2, so scenes and labels after them count two lower than the step.
-function draw(s, t) { const u = s <= 2 ? s : Math.max(2, s - 2); trouble = Math.min(ramp01(s, 2.1, 2.95), 1 - ramp01(s, 4.05, 4.35)); grown = 1 - ramp01(s, 3.35, 3.85); g = ctx; T = t; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const i = Math.min(cams.length - 2, Math.floor(s)), f = ease(s - i), cx = Math.round(lerp(cams[i][0], cams[i + 1][0], f)), cy = Math.round(lerp(cams[i][1], cams[i + 1][1], f)), day = ramp01(u, 12.45, 13.1);
+function resize(S) { scale = S; px = S / dpr; W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px'; ctx.imageSmoothingEnabled = false; }
+function draw(s, t) { const u = s <= 2 ? s : Math.max(2, s - 2); trouble = Math.min(ramp01(s, 2.1, 2.95), 1 - ramp01(s, 4.05, 4.35)); grown = 1 - ramp01(s, 3.35, 3.85); g = ctx; T = t; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const i = Math.min(cams.length - 2, Math.floor(s)), f = ease(s - i); const S = lerp(zooms[i], zooms[i + 1], f); if (S !== scale) resize(S);
+  const at = n => lerp(cams[i][n], cams[i + 1][n], f), cx = Math.round(at(0) - at(2) / px), cy = Math.round(at(1) - at(3) / px), day = ramp01(u, 12.45, 13.1);
   if (cy < 0) backdrop(cx, cy, u, t, day); g.translate(-cx, -cy); if (cy < 26) ground(cx, day); if (cy + H > 24) soil(cx, cy); if (cy + H > 66 && cy < 280) under(cx, u);
   if (cy < 20) { if (cx < 760) { skyweb(u); wires(u); } PLACES.forEach(([x, r, , fn]) => { if (x + r > cx && x - r < cx + W) fn(u); }); if (cx < 90 && cx + W > -250) { poles(u); home(u); address(u); ways(u); } if (out(u)) rain(cx, cy, t); } if (cy + H > 78 && cx < 130 && cx + W > -130) { g.globalAlpha = Math.min(ramp01(u, 8.1, 8.4), 1 - ramp01(u, 10.5, 10.8)); if (g.globalAlpha) { hall(u); if (cy + H > 230) vault(); } g.globalAlpha = 1; } trip(u);
   g.setTransform(1, 0, 0, 1, 0, 0);
-  labels.forEach(l => { const on = u >= l.a[0] && u <= l.a[1] && l.x > cx && l.x < cx + W; l.el.classList.toggle('on', on); if (!on) return; const hw = l.el.offsetWidth / 2, x = clamp((l.x - cx) * px, hw + 6, innerWidth - hw - 6), y = (l.y - cy) * px; l.el.style.transform = `translate(${Math.round(x - hw)}px,${Math.round(y - 14)}px)`; });
+  labels.forEach(l => { const on = u >= l.a[0] && u <= l.a[1] && l.x > cx && l.x < cx + W; l.el.classList.toggle('on', on); if (!on) return; const hw = l.el.offsetWidth / 2, x = clamp((l.x - cx) * px, hw + 6, innerWidth - hw - 6), y = (l.y - cy) * px; l.el.style.transform = `translate(${Math.round(x - hw)}px,${Math.round(Math.max(y - 14, 62))}px)`; });
 }
 
+await breathe();
 /* ---------- buttons: which room, which way home, which packing ---------- */
 const picks = { bad: v => { bad = v; }, room: v => { room = v; }, way: v => { way = v; }, pack: v => { pack = v; } };
 Object.entries(picks).forEach(([k, set]) => $$(`button[data-${k}]`).forEach(b => b.addEventListener('click', () => { const v = b.dataset[k]; set(v); $$(`button[data-${k}]`).forEach(o => o.setAttribute('aria-pressed', o === b)); $$(`p[data-${k}]`).forEach(p => p.hidden = p.dataset[k] !== v); refit(); })));
 
+await breathe();
 /* ---------- a call slides along the top to show how far you are ---------- */
-const roll = $('#roll'); roll.width = 19; roll.height = 14; g = roll.getContext('2d'); call(9, 7, 'HI!');
+await breathe(); const roll = $('#roll'); roll.width = 19; roll.height = 14; g = pen(roll); call(9, 7, 'HI!'); await breathe();
 // Stop at each visible section link; hide the call when that link is inside a closed phone menu.
 const track = () => {
   const max = document.documentElement.scrollHeight - innerHeight, visible = a => a.getClientRects().length && getComputedStyle(a).visibility === 'visible';
@@ -379,8 +407,8 @@ const pause = $('#motion'); function setMotion() { const off = calm.matches; doc
 pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; store.set(choice); setMotion(); track(); }); quiet.addEventListener('change', setMotion); setMotion();
 $('#links').addEventListener('click', e => { if (e.target.closest('a')) $('#links').hidePopover?.(); });
 const refit = () => { layout(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
-addEventListener('load', refit); document.fonts?.ready.then(refit);
+let fit = 0; const refitSoon = () => { fit ||= requestAnimationFrame(() => { fit = 0; refit(); }); }; addEventListener('load', refitSoon); document.fonts?.ready.then(refitSoon);
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(stage);
-refit(); requestAnimationFrame(frame); requestAnimationFrame(drawPics);
-const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const until = performance.now() + Math.min(12, d.timeRemaining()); while (unpainted.length && performance.now() < until) ready(unpainted.shift()); if (unpainted.length) idle(rest); }; idle(rest);
+await breathe(); refit(); requestAnimationFrame(frame); requestAnimationFrame(drawPics);
+const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const end = performance.now() + Math.min(5, d.timeRemaining()); while (unpainted.length && performance.now() < end) { const c = unpainted[0]; c.paint?.(end); if (!c.paint) unpainted.shift(); } if (unpainted.length) idle(rest); }; idle(rest);
 })();

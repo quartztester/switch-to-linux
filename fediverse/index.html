@@ -17,17 +17,16 @@
 <meta property="og:image:alt" content="Pixel art: a small rocket leaves one huge blue planet">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%208%208'%3E%3Cpath%20fill='%23f6c64d'%20d='M1%200h6v1h1v3H7v2H6v1H2V6H1V4H0V1h1z'/%3E%3Cpath%20fill='%23fff6cf'%20d='M2%206h4v2H2z'/%3E%3C/svg%3E">
-<link rel="preload" href="../fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js'</script>
 <style>
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(../fonts/atkinson-400.woff2) format("woff2")}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(../fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400 700;font-display:swap;src:url(../fonts/atkinson-next.woff2) format("woff2")}
 @font-face{font-family:"Jersey 10";font-weight:400;font-display:swap;src:url(../fonts/jersey-10.woff2) format("woff2")}
 :root{--night:#0d0a26;--ink:#0f1d33;--paper:#f7fbfa;--mist:#e4dcf7;--corn:#f6c64d;--leaf:#5a35a6;--soil:#1b1340;--edge:clamp(18px,5vw,88px);
   --px:4px;--step:polygon(0 var(--px),var(--px) var(--px),var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)))}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--night);color:var(--ink);font:400 18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--night);color:var(--ink);font:400 18px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,.brand,.label,.big{font-family:"Jersey 10","Arial Narrow",sans-serif;font-weight:400;line-height:.92;text-wrap:balance}
 a{color:inherit;text-underline-offset:.2em}
 [hidden]{display:none!important}
@@ -59,7 +58,7 @@ nav a:not(.brand){font-size:16px;text-decoration:none;padding:8px 0}
 #motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #stage{position:relative}
 #view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
-#world{position:absolute;inset:0 auto auto 0}
+#world{position:absolute;inset:0 auto auto 0;opacity:0;transition:opacity .25s}
 .label{position:absolute;left:0;top:0;white-space:nowrap;font-size:23px;line-height:1;padding:3px 9px 5px;background:var(--ink);color:#fff;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .label.on{opacity:1;visibility:visible}
 .label.hot{background:var(--corn);color:var(--ink)}
@@ -126,14 +125,14 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   body{font-size:17px}
   nav{gap:8px}
   nav a.keep:not(.brand){display:block;padding:12px 10px;white-space:nowrap}
-  #menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer;clip-path:var(--step)}
+  #menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible Next",sans-serif;cursor:pointer;clip-path:var(--step)}
   #menu:focus-visible{outline-offset:-6px}
   #links:not(:popover-open){display:none}
   #links{position:fixed;inset:56px 0 auto;width:100%;max-height:calc(100dvh - 56px);overflow:auto;flex-direction:column;align-items:stretch;gap:0;padding:6px 0 14px;background:var(--night)}
   #links::backdrop{background:rgba(13,10,38,.6)}
   nav #links a{font-size:20px;padding:12px var(--edge)}
   #links :focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:none}
-  #motion{display:flex;align-items:center;gap:12px;width:auto;height:52px;padding:0 var(--edge);font:400 20px/1 "Atkinson Hyperlegible",sans-serif}
+  #motion{display:flex;align-items:center;gap:12px;width:auto;height:52px;padding:0 var(--edge);font:400 20px/1 "Atkinson Hyperlegible Next",sans-serif}
   #motion span{position:static;width:auto;height:auto;clip-path:none}
   .ways,.links{grid-template-columns:minmax(0,1fr)}
   .qa{columns:1}
@@ -171,7 +170,8 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   h1{font-size:48px;margin-bottom:12px}
   .open p{font-size:17px}
   .go{margin-top:14px}
-  .open .card{width:46vw}
+  .step.open{align-items:flex-start;padding-top:64px}
+  .open .card{width:46vw;padding:16px 20px}
   .step:not(.open) .card{width:min(410px,46vw);padding:16px 20px 18px}
   .card h2{font-size:30px;margin-bottom:8px}
   .step .card p{font-size:16px;line-height:1.4}
@@ -189,14 +189,6 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
 }
 @media (max-width:899px){
   #links{gap:0}
-}
-.calmly{list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:24px 0}
-.calmly li{counter-increment:c;background:var(--corn);color:var(--ink);padding:18px 20px 22px;clip-path:var(--step)}
-.calmly b{display:block;font:400 32px/1 "Jersey 10",sans-serif}
-.calmly b::before{content:counter(c) ". "}
-.calmly p{font-size:17px;margin-top:8px}
-@media (max-width:1180px){
-  .calmly{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 }
 @media (max-width:899px) and (max-height:780px) and (orientation:portrait){
   h1{font-size:52px;margin-bottom:10px}
@@ -229,7 +221,7 @@ html:not(.js) .step img{display:block;width:100%;height:auto}
 }
 #roll{width:38px;height:24px;bottom:-13px}
 .steps .pick button{overflow-wrap:anywhere}
-#start{background:#c9b8f0;color:var(--ink);padding:clamp(76px,10vw,150px) var(--edge)}.calmly li{background:#fff}
+#start{background:#c9b8f0;color:var(--ink);padding:clamp(76px,10vw,150px) var(--edge)}
 #swap{background:var(--soil);color:#fff}
 #more{background:#f6c64d}
 .qa{margin-top:24px}
@@ -245,7 +237,6 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 .swaps{border-collapse:collapse;margin-top:36px;width:100%;max-width:1000px;text-align:left}.swaps th,.swaps td{padding:13px 18px 13px 0;border-bottom:2px solid #4a3a8a;vertical-align:middle}.swaps thead th{font:400 30px/1 "Jersey 10",sans-serif;color:var(--corn)}.swaps tbody th{font-size:20px}.swaps canvas{display:inline-block;width:40px;height:36px;margin-right:16px;vertical-align:middle}.swaps td:last-child{font-weight:700}
 @media (max-width:639px){.swaps thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.swaps tr{display:block;padding:14px 0;border-bottom:2px solid #4a3a8a}.swaps tbody :is(th,td){display:block;border:0;padding:3px 0}.swaps td:nth-child(2)::before{content:"Instead of "}}
 .jobs{list-style:none;margin:12px 0}.jobs li{background:var(--mist);padding:7px 14px;margin-bottom:5px;clip-path:var(--step)}
-#case{background:#2a1c5a;color:#fff}#case .calmly{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 #roll{width:54px;height:28.5px;bottom:-15px}
 .learned{margin-top:28px;max-width:44em}
 /* A tall card still leaves a clear look at the picture before it arrives. Answers share one cell, so picking one never moves the card off the picture. */
@@ -255,6 +246,41 @@ html:not(.js) [data-guess][hidden]{display:block!important}
   .js .card [aria-live]>*{grid-area:1/1;margin-top:0!important}
   .js .card [aria-live]>[hidden]{display:block!important;visibility:hidden}
 }
+/* Steps with a picture each: three above, two below */
+.walk{list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:32px 0}
+.walk li{counter-increment:c;grid-column:span 2;background:#fff;color:var(--ink);clip-path:var(--step)}
+.walk :is(canvas,img){display:block;width:100%;height:auto;aspect-ratio:160/124;object-fit:cover;background:var(--night);image-rendering:pixelated}
+.walk div{padding:20px 24px 24px}
+.walk h3{font-size:36px;margin-bottom:8px}
+.walk h3::before{content:counter(c) ". "}
+.walk p{font-size:17px}
+.walk p+p{margin-top:10px}
+@media (min-width:900px){.walk li:nth-child(n+4){grid-column:span 3;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr)}.walk li:nth-child(n+4) :is(canvas,img){height:100%}}
+@media (max-width:899px){.walk{grid-template-columns:minmax(0,1fr)}.walk li{grid-column:auto}}
+@media (min-width:600px) and (max-width:899px){.walk li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.walk :is(canvas,img){height:100%}}
+/* The end of the page: one thing to do now, then help, then the next guide */
+.next{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--paper);color:var(--ink);margin-top:36px;clip-path:var(--step)}
+.next>img{display:block;width:100%;height:100%;object-fit:cover;background:var(--night);image-rendering:pixelated}
+.next>div{padding:clamp(22px,3.4vw,52px)}
+.next h3{font-size:clamp(36px,4vw,60px);margin-bottom:14px}
+.next p{font-size:19px}
+.next p+p{margin-top:12px}
+.next .go+p{margin-top:18px}
+.onward{display:flex;align-items:center;gap:clamp(18px,2.4vw,32px);background:var(--night);color:#fff;text-decoration:none;margin-top:56px;clip-path:var(--step)}
+.onward i{flex:none;align-self:stretch;width:240px;min-height:150px;position:relative;overflow:hidden}
+.onward img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-3.125%);image-rendering:pixelated}
+.onward>span{padding:18px 24px 18px 0}
+.onward b{display:block;font:400 clamp(32px,3vw,44px)/1 "Jersey 10",sans-serif;color:var(--corn);margin-bottom:6px}
+.onward:focus-visible{outline-offset:-5px;box-shadow:none}
+@media (hover:hover){.onward:hover b{color:#fff}}
+@media (max-width:639px){.next{grid-template-columns:minmax(0,1fr)}.next>img{aspect-ratio:16/10}.onward{display:block}.onward i{display:block;width:100%;min-height:0;aspect-ratio:16/8}.onward>span{display:block;padding:18px 20px 22px}}
+.sub{font-size:clamp(34px,3.4vw,52px);margin-top:64px}
+.qa ol{padding:0 24px 22px 46px}
+.doors{margin-top:24px}.doors h3::before{content:none}.doors li{display:flex;flex-direction:column}.doors li>div{flex:1;display:flex;flex-direction:column;align-items:flex-start}.doors .go{margin-top:auto}.doors p:last-of-type{margin-bottom:20px}
+
+.tag{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:28px}.tag canvas{width:100%;height:auto}.tag ol{padding-left:28px;font-size:19px}.tag li{margin:12px 0}
+@media (max-width:899px){.tag{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:600px) and (max-width:899px){.doors li{display:grid}.doors img{aspect-ratio:auto}}
 </style>
 </head>
 <body>
@@ -291,17 +317,17 @@ html:not(.js) [data-guess][hidden]{display:block!important}
       <span class="label hot" data-at="6.8 7.2" data-x="1166" data-y="-226">Kim</span>
       <span class="label" data-at="6.8 7.2" data-x="1114" data-y="-86">Kim's planet</span>
       <span class="label hot" data-at="7.8 8.2" data-x="960" data-y="-268">Same job, two names</span>
-      <span class="label hot" data-at="8.8 9.2" data-x="1000" data-y="-352">Instead of Reddit</span>
+      <span class="label hot" data-at="8.8 9.2" data-x="1000" data-y="-325">Instead of Reddit</span>
       <span class="label hot" data-at="9.8 10.2" data-x="789" data-y="72">Same planet, three ships</span>
       <span class="label hot" data-at="10.8 11.2" data-x="1750" data-y="-842">Instead of X</span>
       <span class="label hot" data-at="11.8 12.2" data-x="1800" data-y="118">Instead of Instagram</span>
       <span class="label hot" data-at="12.8 13.2" data-x="1060" data-y="538">Instead of YouTube</span>
-      <span class="label hot" data-at="15.8 16.2" data-x="1000" data-y="-420">The Fediverse</span>
+      <span class="label hot" data-at="15.8 16.2" data-x="1000" data-y="-640">The Fediverse</span>
       <span class="label" data-at="17.8 18.2" data-x="1398" data-y="-186">Unfriendly mail</span>
       <span class="label" data-at="18.8 19.2" data-x="1114" data-y="-90">New planet</span>
       <span class="label" data-at="18.8 19.2" data-x="850" data-y="132">The posts stay</span>
       <span class="label" data-at="19.8 20.2" data-x="789" data-y="-24">Anna</span>
-      <span class="label hot" data-at="20.8 21.2" data-x="789" data-y="150">Sam's planet</span>
+      <span class="label hot" data-at="20.8 21.2" data-x="789" data-y="260">Sam's planet</span>
     </div>
   </div>
 
@@ -333,7 +359,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <section class="step" id="leave"><noscript><img src="assets/still/step-3.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Facebook isn't the only one</h2>
       <p>Sam takes off and sees more big planets. <b>Reddit, YouTube, Facebook, Instagram, TikTok, Snapchat, Pinterest, Threads, X (Twitter), LinkedIn.</b></p>
-      <p>A few companies own them all, and there are walls in between: with an account on YouTube, you can't follow somebody on TikTok.</p>
+      <p>Each one belongs to a company, and Meta owns three of them. There are walls in between: with an account on YouTube, you can't follow somebody on TikTok.</p>
       <p><b>And the tiny dot? That is the Fediverse.</b> The bigger a planet is here, the more people use it. Facebook has about 3,000 times as many.</p>
       <p>The dot is worth the flight, because it works in another way.</p>
     </div></section>
@@ -354,7 +380,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 
     <section class="step" id="account"><noscript><img src="assets/still/step-6.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Sam gets an account</h2>
-      <p>Sam signs up on Anna's planet, with a name and a password. That is all an <b>account</b> is: <b>a person who lives on a planet.</b></p>
+      <p>Sam signs up on Anna's planet, with a name and a password. That is all an <b>account</b> is: <b>your name and your place on one planet.</b></p>
       <p>The address says both, like an e-mail address:</p>
       <p class="real"><b>@sam</b> is the person. <b>@anna.example</b> is the planet.<br>Together: <b>@sam@anna.example</b></p>
       <p>Anybody can run such a planet: a person, a club, a town. You don't have to. <a href="../self-hosting-web/">But you could</a>.</p>
@@ -377,7 +403,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
       <h2>Together, they are a solar system</h2>
       <ul class="jobs"><li><b>The sun</b> is what you do there. This one is for forums.</li><li><b>A planet</b> is a server, or instance. Each has its own owner.</li><li><b>A person</b> on it is an account.</li></ul>
       <p>Every planet here chose its own software and its own rules. They still form one big forum together.</p>
-      <p><b>One account is enough for all of it.</b></p>
+      <p><b>One account is enough for nearly all of it.</b></p>
     </div></section>
 
     <section class="step" id="ships"><noscript><img src="assets/still/step-10.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -414,15 +440,15 @@ html:not(.js) [data-guess][hidden]{display:block!important}
       <div aria-live="polite">
         <p data-cross="good"><b>This works well.</b> On Mastodon, you can follow somebody on Pixelfed. You see the photos, like them, and answer.</p>
         <p data-cross="part" hidden><b>This works partly.</b> On Mastodon, you can follow a Lemmy board and answer there. But forum posts arrive as plain messages with a link, and a busy board fills your screen.</p>
-        <p data-cross="no" hidden><b>This doesn't work.</b> On Lemmy, you follow boards, not people. So Sam can't follow somebody on Mastodon from there.</p>
+        <p data-cross="no" hidden><b>On Lemmy, this doesn't work.</b> There you follow boards, not people, so Sam can't follow somebody on Mastodon. On PieFed it is possible, but still new.</p>
       </div>
       <p>What gets through depends mostly on the software of the two planets.</p>
     </div></section>
 
     <section class="step" id="range"><noscript><img src="assets/still/step-15.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Not every ship flies everywhere</h2>
-      <p>The ship matters too. It decides which systems you can visit from one cockpit.</p>
-      <p><b><a href="https://getvoyager.app/">Voyager</a></b> knows the forums: Lemmy and PieFed. <b><a href="https://codeberg.org/tom79/Fedilab">Fedilab</a></b>, for Android, knows Mastodon and Pixelfed, among others.</p>
+      <p>The ship matters too. It decides which kinds of account you can use in one cockpit.</p>
+      <p><b><a href="https://getvoyager.app/">Voyager</a></b> knows Lemmy, and PieFed in part. <b><a href="https://codeberg.org/tom79/Fedilab">Fedilab</a></b>, for Android, knows Mastodon and Pixelfed, among others.</p>
       <p>A ship can't build a road that the planets don't have. But a good one saves you from changing ships all the time.</p>
     </div></section>
 
@@ -435,7 +461,7 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 
     <section class="step" id="mail"><noscript><img src="assets/still/step-17.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Shared rules, but no boss</h2>
-      <p>What holds this sky together is an agreement about the mail: how to write an address, how to say “new picture”, how to say “I like it”. It is called <b><a href="https://activitypub.rocks/">ActivityPub</a></b>, and anybody may use it.</p>
+      <p>What holds this sky together is an agreement about the mail: how to deliver it, how to say “new picture”, how to say “I like it”. It is called <b><a href="https://activitypub.rocks/">ActivityPub</a></b>, and anybody may use it.</p>
       <ul class="jobs"><li><b>A few people</b> make the apps, such as Lemmy.</li><li><b>Anybody</b> can run a planet.</li><li><b>The shared rules</b> let them all talk.</li></ul>
       <p>On Facebook, one company does all three.</p>
     </div></section>
@@ -443,19 +469,19 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <section class="step long" id="borders"><noscript><img src="assets/still/step-18.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>What if a planet sends hate?</h2>
       <p>Nobody can throw a planet out of the sky. But every planet decides whose mail it takes.<span class="live"> Pick one:</span></p>
-      <div class="pick" role="group" aria-label="Ways to stop mail"><button type="button" data-gate="limit" aria-pressed="true">Slow it down</button><button type="button" data-gate="suspend" aria-pressed="false">Close the border</button><button type="button" data-gate="self" aria-pressed="false">Do it yourself</button></div>
+      <div class="pick" role="group" aria-label="Ways to stop mail"><button type="button" data-gate="limit" aria-pressed="true">Turn it down</button><button type="button" data-gate="suspend" aria-pressed="false">Close the border</button><button type="button" data-gate="self" aria-pressed="false">Do it yourself</button></div>
       <div aria-live="polite">
-        <p data-gate="limit"><b>Mail from there gets less attention.</b> On Mastodon, this is called <i>limit</i>. You can still follow people from that planet, but others hardly see their posts.</p>
+        <p data-gate="limit"><b>Mail from there still comes, but quietly.</b> Only people who follow the sender see it. On Mastodon, this is called <i>limit</i>. You can still look for people there and follow them.</p>
         <p data-gate="suspend" hidden><b>No more mail between the two.</b> This is called <b>defederation</b>. It protects everybody at home at once. It is also blunt: you lose your friends over there, even if they did nothing wrong.</p>
-        <p data-gate="self" hidden><b>You don't have to wait for the owner.</b> You can block one person, or on many apps a whole planet, only for yourself. Your neighbors still get the mail.</p>
+        <p data-gate="self" hidden><b>You don't have to wait for the owner.</b> You can block one person, or on many apps a whole planet, only for yourself. On Lemmy, blocking a planet hides its boards, but not its people. Your neighbors still get the mail.</p>
       </div>
       <p><a href="#case">It happened in December 2026: a true story</a></p>
     </div></section>
 
     <section class="step" id="moving"><noscript><img src="assets/still/step-19.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>What if Anna stops?</h2>
-      <p>Small planets close sometimes. Then Sam gets back into the rocket.</p>
-      <p>On Lemmy, you can pack a file with <b>the boards you follow and your settings</b>, and open it on a new planet. On Mastodon, your followers can move with you as well.</p>
+      <p>Small planets close sometimes. Then Sam makes a new account on another planet and takes some things along.</p>
+      <p>On Lemmy, you can pack a file with <b>the boards you follow and your settings</b>, and open it on a new planet. On Mastodon, most of your followers can move with you, if you start the move in time.</p>
       <p><b>Your old posts stay behind.</b> And you need to leave before the lights go out, so choose a planet whose owner promises a warning. Those on <a href="https://joinmastodon.org/servers">Mastodon's own list</a> promise three months.</p>
     </div></section>
 
@@ -500,39 +526,49 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 
 <section id="start" class="band">
   <h2>Find your planet</h2>
-  <p>It takes about as long as opening an e-mail account. It costs nothing, and you can keep your old ones.</p>
-  <ol class="calmly">
-    <li><b>Choose a system</b><p>What do you want to do? Pick one row of the table above, and one name in it. Not sure? <a href="https://join-lemmy.org/">Lemmy</a> is good for reading along, <a href="https://joinmastodon.org/">Mastodon</a> for meeting people.</p></li>
-    <li><b>Choose a planet</b><p>Here are lists for <a href="https://join-lemmy.org/instances">Lemmy</a> and <a href="https://joinmastodon.org/servers">Mastodon</a>. Read the rules of one that you like, and sign up. Don't think too long: you can start again elsewhere.</p></li>
-    <li><b>Write down your address</b><p>All of it, like <strong>@sam@anna.example</strong>. When you log in, an app asks for your planet first.</p></li>
-    <li><b>Follow a few things</b><p>At first your screen may be quiet. Join boards on Lemmy. On Mastodon, search for a topic, with a # in front, such as <strong>#gardening</strong>, and follow who you enjoy.</p></li>
-    <li><b>Try a ship</b><p>The website is fine to begin with. Later, try an app: <a href="https://getvoyager.app/">Voyager</a> for forums, or one from <a href="https://joinmastodon.org/apps">Mastodon's list</a>.</p></li>
+  <p>Most people get stuck here: <b>there is no page where you join “the Fediverse”.</b> It is like e-mail. Nobody signs up for “e-mail”. You sign up at Gmail or Outlook, and then you can write to everybody.</p>
+  <p>So you sign up at <b>one planet</b>. That is all. It costs nothing, and you can keep your old accounts.</p>
+  <h3 class="sub">Pick a door</h3>
+  <p>What would you like to do? Each door leads to one well-known planet, so you don't have to choose from a list.</p>
+  <ul class="walk doors">
+    <li><img src="assets/steps/mastodon.webp" width="300" height="232" loading="lazy" alt="A planet with a bandstand on it, marked Mastodon"><div><h3>Follow people and news</h3><p>Short messages, as on X. This planet is called <strong>mastodon.social</strong>. It is the one that the makers of <a href="https://joinmastodon.org/">Mastodon</a> run.</p><p><b>You get in</b> right away, if you are 16 or older.</p><a class="go" href="https://mastodon.social/auth/sign_up">Join mastodon.social</a></div></li>
+    <li><img src="assets/steps/pixelfed.webp" width="300" height="232" loading="lazy" alt="A planet with a gallery on it, marked Pixelfed"><div><h3>Share photos</h3><p>Pictures, as on Instagram. This planet is called <strong>pixelfed.social</strong>. It is the one that the makers of <a href="https://pixelfed.org/">Pixelfed</a> run.</p><p><b>You get in</b> right away, if you are 16 or older.</p><a class="go" href="https://pixelfed.social/">Join pixelfed.social</a></div></li>
+    <li><img src="assets/steps/piefed.webp" width="360" height="279" loading="lazy" alt="A planet with a market hall on it, marked PieFed"><div><h3>Talk about a topic</h3><p>Forums, as on Reddit. Press <strong>Join piefed.social</strong>, or <strong>I don't know, help me</strong>, and <a href="https://join.piefed.social/">PieFed</a> helps you choose a planet.</p><p><b>You get in right away</b> on piefed.social. Other planets may read your request first.</p><a class="go" href="https://piefed.social/auth/instance_chooser">Choose a PieFed planet</a></div></li>
+  </ul>
+  <p>You can't choose wrong. The planets talk to each other, and <a href="#moving">you can move later</a>.</p>
+  <h3 class="sub">What happens when you sign up</h3>
+  <ol class="walk">
+    <li><canvas data-pic="rules" width="160" height="124" role="img" aria-label="A notice board with rules, and a green button: accept"></canvas><noscript><img class="still" src="assets/still/rules.webp" width="160" height="124" alt="A notice board with rules, and a green button: accept"></noscript><div><h3>Say yes to the rules</h3><p>Every planet has its own. They are short, so read them. If you don't like them, take another planet.</p></div></li>
+    <li><canvas data-pic="form" width="160" height="124" role="img" aria-label="A form with a name, an e-mail address and a password"></canvas><noscript><img class="still" src="assets/still/form.webp" width="160" height="124" alt="A form with a name, an e-mail address and a password"></noscript><div><h3>Fill in the form</h3><p>A name, your e-mail address and a new password. Choose the name with care, because you may not be able to change it.</p><p>Some planets also ask <strong>why you want to join</strong>. One honest sentence is enough. A person reads it, so it can take a while.</p></div></li>
+    <li><canvas data-pic="confirm" width="160" height="124" role="img" aria-label="A mail rocket brings a letter with a button: confirm"></canvas><noscript><img class="still" src="assets/still/confirm.webp" width="160" height="124" alt="A mail rocket brings a letter with a button: confirm"></noscript><div><h3>Open your e-mail</h3><p>Most planets send you a letter with a link. Press it, and your account works. Nothing there? Look in the spam folder.</p></div></li>
+    <li><canvas data-pic="address" width="160" height="124" role="img" aria-label="Sam stands on a planet. Two signs say @sam and @anna.example"></canvas><noscript><img class="still" src="assets/still/address.webp" width="160" height="124" alt="Sam stands on a planet. Two signs say @sam and @anna.example"></noscript><div><h3>Write down your address</h3><p>All of it, like <strong>@sam@anna.example</strong>. The second half is your planet.</p><p>You need it when you log in with an app. The app asks for <b>your planet first</b>, and for your e-mail address and password after that.</p></div></li>
+    <li><canvas data-pic="follow" width="160" height="124" role="img" aria-label="A cat picture in a frame, next to signs for cats and gardening"></canvas><noscript><img class="still" src="assets/still/follow.webp" width="160" height="124" alt="A cat picture in a frame, next to signs for cats and gardening"></noscript><div><h3>Follow three things</h3><p>On Mastodon and Pixelfed, a new screen can be nearly empty, because it shows what you follow. So search for a topic, with a # in front, such as <strong>#gardening</strong>, and follow what you enjoy. On PieFed and Lemmy, join a few boards.</p></div></li>
   </ol>
-</section>
-
-<section id="case" class="band">
-  <h2>A border that almost closed</h2>
-  <p>This happened in the last days of December 2026, between two real planets that both run <a href="https://join-lemmy.org/">Lemmy</a>.</p>
-  <ol class="calmly tale">
-    <li><b>A complaint</b><p>The people who run <strong>lemmy.blahaj.zone</strong> wrote to <strong>lemmy.today</strong>. A board there was hostile to transgender people, they said.</p></li>
-    <li><b>A warning</b><p>The answer didn't satisfy them. So they announced in public: in 24 hours, we stop exchanging mail with you.</p></li>
-    <li><b>A question</b><p>The admin of lemmy.today, the person who runs it, asked the people who live there. Most of them wanted the board gone.</p></li>
-    <li><b>An open border</b><p>The admin removed it. The two planets still exchange mail, “for now”.</p></li>
-  </ol>
-  <p>No company decided this, and no court. Two neighbors argued in public, and the people who live there had a say. That doesn't always end well. Sometimes the border closes, and friends on both sides lose each other. <a href="https://lemmy.world/post/56385426">Read the announcement</a>, which tells it from the first planet's side.</p>
+  <h3 class="sub">Would you rather choose from a list?</h3>
+  <p>You can. The lists look confusing at first, but every planet on them only tells you four things:</p>
+  <div class="tag">
+    <div><canvas data-pic="listing" width="240" height="160" role="img" aria-label="A card from a list of planets. 1: the name, anna.example. 2: the topic, gardens. 3: 1200 people. 4: a green sign that says open."></canvas><noscript><img class="still" src="assets/still/listing.webp" width="240" height="160" alt="A card from a list of planets. 1: the name, anna.example. 2: the topic, gardens. 3: 1200 people. 4: a green sign that says open."></noscript></div>
+    <ol>
+      <li><b>The name.</b> It becomes the second half of your address.</li>
+      <li><b>The topic and the language.</b> What most people there talk about. You can still follow anything else.</li>
+      <li><b>How many people.</b> Take one in the middle. A tiny planet may close, and a huge one feels a little like the place you left.</li>
+      <li><b>Open, or by approval.</b> Open: you get in right away. By approval: you write a sentence and wait.</li>
+    </ol>
+  </div>
+  <p>Here are the lists for <a href="https://joinmastodon.org/servers">Mastodon</a>, <a href="https://pixelfed.org/servers">Pixelfed</a> and <a href="https://join-lemmy.org/instances">Lemmy</a>. Or let <a href="https://fedi.garden/i-want-to-join-the-fediverse-but-im-not-sure-which-server-to-choose/">Fedi.Garden</a> suggest a good one.</p>
 </section>
 
 <section id="more" class="band">
   <h2>Good to know</h2>
   <div class="qa">
     <details><summary>Why are there several names for the same thing?</summary><p>Because anybody may make an app. <a href="https://join-lemmy.org/">Lemmy</a>, <a href="https://join.piefed.social/">PieFed</a> and <a href="https://joinmbin.org/">Mbin</a> are all forums, made by different people with different ideas. They talk to each other, so your choice doesn't lock you in.</p></details>
-    <details><summary>Do I need an account for every system?</summary><p>Not always. One account reaches every planet in its own system, and often people in others too. A second account makes sense when you want the other system's tools, for example to show your own photos on Pixelfed.</p></details>
-    <details><summary>Which planet is the best one?</summary><p>There is no best one. Look at three things: rules you agree with, an owner who says who they are, and a language you speak. A middle-sized planet is a good start. A very big one becomes a little like the place you left.</p></details>
+    <details><summary>Do I need an account for every system?</summary><p>Not always. One account reaches nearly every planet in its own system, and often people in others too. A second account makes sense when you want the other system's tools, for example to show your own photos on Pixelfed.</p></details>
     <details><summary>Can people on the big planets see me?</summary><p>Only a few. Threads can exchange some posts with the Fediverse, if its users switch that on. Accounts on the other nine can't follow you.</p></details>
     <details><summary>Is it more private than Facebook?</summary><p>In one way, yes. Mastodon and Pixelfed show no ads, so they don't need <a href="../privacy-internet/#diary">a diary about you</a>. In another way, no. A public post is public, and copies of it travel to other planets. Post as if everybody can read it.</p></details>
     <details><summary>If I delete a post, is it gone?</summary><p>On your planet, yes. Your planet also asks the others to delete their copies, and the rules of the mail tell them to. But you can't force a planet that ignores the request.</p></details>
     <details><summary>Who removes bad things if there is no company?</summary><p>Each planet has its own moderators, the people who keep order. You report a post, and they decide. This is good when they are careful, and bad when nobody looks. So choose a planet with clear rules and names behind them.</p></details>
     <details><summary>Who pays for all this?</summary><p>Mostly the people who run the planets, and donations from those who live there. Some are paid for by a club, a university or a city. That is why a planet can close, and why a few dollars a year help.</p></details>
+    <details id="case"><summary>A true story: the border that almost closed</summary><p>This happened in the last days of December 2026, between two real planets that both run <a href="https://join-lemmy.org/">Lemmy</a>.</p><ol><li><b>A complaint.</b> The people who run <strong>lemmy.blahaj.zone</strong> wrote to <strong>lemmy.today</strong>. A board there was hostile to transgender people, they said.</li><li><b>A warning.</b> The answer didn't satisfy them. So they announced in public: in 24 hours, we stop exchanging mail with you.</li><li><b>A question.</b> The admin of lemmy.today, the person who runs it, asked the people who live there. Most of them wanted the board gone.</li><li><b>An open border.</b> The admin removed it. The two planets still exchange mail, “for now”.</li></ol><p>No company decided this, and no court. Two neighbors argued in public, and the people who live there had a say. That doesn't always end well. Sometimes the border closes, and friends on both sides lose each other. <a href="https://lemmy.world/post/56385426">Read the announcement</a>, which tells it from the first planet's side.</p></details>
     <details><summary>Is Bluesky part of the Fediverse?</summary><p>Not directly. <a href="https://bsky.social/">Bluesky</a> uses other rules for its mail, called the AT Protocol. A translator called <a href="https://fed.brid.gy/">Bridgy Fed</a> can carry public posts between the two.</p></details>
     <details><summary>How big is the Fediverse?</summary><p><a href="https://fedidb.com/">FediDB</a> counted more than 15 million accounts on about 36,000 servers at the end of 2026. About one million accounts were active in the last month. Such counts are estimates, because nobody can see the whole sky.</p></details>
     <details><summary>Is this new?</summary><p>No. The idea is older than Facebook: e-mail has worked this way for decades. An early social network of this kind, identi.ca, started in 2008, and Mastodon followed in 2016. ActivityPub became a standard in 2018.</p></details>
@@ -540,8 +576,17 @@ html:not(.js) [data-guess][hidden]{display:block!important}
 </section>
 
 <section id="help" class="band">
-  <h2>Keep going</h2>
+  <h2>Your next step</h2>
   <p class="learned"><b>You can now explain</b> what a server, an instance and an account are, and why people on different planets can still talk to each other.</p>
+  <div class="next">
+    <img src="assets/still/step-10.webp" width="868" height="712" loading="lazy" alt="A small green planet with three ships waiting above it">
+    <div><h3>Today: look through the window</h3>
+      <p>You can read many planets without an account. Open one and look around for five minutes: what do people talk about, and how do they treat each other?</p>
+      <a class="go" href="https://mastodon.social/explore">Look at Mastodon</a>
+      <p>Or look at <a href="https://piefed.social/">the forums on PieFed</a>, or <a href="https://joinpeertube.org/">the videos on PeerTube</a>.</p>
+      <p><b>Liked it?</b> Go back and <a href="#start">pick a door</a>.</p></div>
+  </div>
+  <h3 class="sub">Good places to get help</h3>
   <ul class="links">
     <li><a href="https://fedi.tips/">Fedi.Tips</a><p>Start here. Friendly answers to almost every beginner's question.</p></li>
     <li><a href="https://jointhefediverse.net/">Join the Fediverse</a><p>A short introduction, and help to choose an app and a server.</p></li>
@@ -549,10 +594,9 @@ html:not(.js) [data-guess][hidden]{display:block!important}
     <li><a href="https://www.eff.org/deeplinks/2022/11/fediverse-could-be-awesome-if-we-dont-screw-it">Awesome, if we don't screw it up</a><p>The EFF, which defends rights online, on what could go right and wrong.</p></li>
     <li><a href="https://fediverse.party/">Fediverse.Party</a><p>A long list of apps, for when you know your way around.</p></li>
     <li><a href="https://docs.joinmastodon.org/user/run-your-own/">Run your own Mastodon</a><p>What you need, and an honest word about the work.</p></li>
-    <li><a href="../self-hosting-web/">Your own corner of the web</a><p>Anna's story: how an old laptop becomes a server.</p></li>
-    <li><a href="../privacy-internet/">The internet is a glass house</a><p>The guide before this one. What companies learn when you scroll.</p></li>
-    <li><a href="../linux-free-software/">Linux and Free Software</a><p>The first guide. Why some software belongs to everybody, and how to try it on your own PC.</p></li>
   </ul>
+  <a class="onward" href="../linux-free-software/"><i><img src="../assets/linux-free-software.webp" alt="" width="3840" height="150" loading="lazy"></i><span><b>New here? Start with Linux</b>This was the last guide. The first one shows how to try Linux on the PC you already have.</span></a>
+  <p class="learned"><a href="../">See all four guides</a></p>
 </section>
 </main>
 

@@ -52,7 +52,28 @@ a planet, a sun or a ship before its step. In `world.js`, `born` on each planet 
 `SCENE` holds the camera of each step: a place, a size `z`, and how far Anna's planet has turned. `flight()` moves between two cameras and
 pulls back on the way. `fits` makes a scene smaller when the space beside the card is small. Text in the picture is drawn after scaling, so it stays sharp.
 
+Below the story:
+
+1. What could you use instead (`#swap`).
+2. Find your planet (`#start`), for the place where most people give up: there is no page where you join "the Fediverse". It explains that with e-mail, then offers
+   **three doors** to well-known planets, so nobody has to read a list. Five pictures show what happens while signing up. Only then comes how to read a list of servers.
+3. Good to know (`#more`). The true story about the closed border is an answer there (`#case`), and links to it open it.
+4. Your next step (`#help`): look around without an account, places to get help, and the first guide.
+
+The sign-up pictures are in `PICS`. Their stills are in `assets/still/`.
+
 The helpers were copied from pillar 3. Each pillar keeps its own `world.js`, so a fix in one may be needed in the other.
+
+## Corrected on 2 January 2027
+
+- Mastodon's limit hides an account from everybody except its followers. It delays nothing, so the sign says "quiet" and not "slow":
+  [Mastodon](https://docs.joinmastodon.org/admin/moderation/).
+- ActivityPub doesn't define addresses like @sam@anna.example. [WebFinger](https://docs.joinmastodon.org/spec/webfinger/) does.
+- PieFed can follow people on Mastodon since 2026, and calls it experimental: [PieFed](https://codeberg.org/rimu/pyfedi/releases).
+- Blocking a planet on Lemmy hides its boards, not its people:
+  [Lemmy](https://join-lemmy.org/news/2023-12-15_-_Lemmy_Release_v0.19.0_-_Instance_blocking,_Scaled_sort,_and_Federation_Queue).
+- piefed.social is open for registration, according to its own API.
+- Recheck in mid-2027: Mastodon plans encrypted private messages.
 
 ## Verified facts, checked 31 December 2026
 
@@ -85,6 +106,14 @@ The helpers were copied from pillar 3. Each pillar keeps its own `world.js`, so 
 - The border against Meta: [Anti-Meta Fedi Pact](https://fedipact.online/), 2023. About 850 addresses of admins stood on it on 31 December 2026. A pledge isn't proof of a block. mastodon.social and lemmy.world still exchange posts with Threads, says [this tracker](https://fedipact.veganism.social/). The post the author gave us: [lemmy.world](https://lemmy.world/post/1110170), 6 July 2023. It is an opinion, so the page only quotes what can be checked elsewhere.
 - Meta's past: [the Myanmar report](https://about.fb.com/news/2018/11/myanmar-hria/) (2018, ordered by Meta, which agreed), [the FTC's 5 billion dollars](https://www.ftc.gov/news-events/news/press-releases/2019/07/ftc-imposes-5-billion-penalty-sweeping-new-privacy-restrictions-facebook) (2019, a settlement; the page itself was read in search results only), [the mood experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC4066473/) (2014, with a later expression of concern by the journal).
 
-**Goes out of date fastest:** the sizes of the big planets, FediDB's numbers, Meta's numbers, what Threads can do, and the border story.
+### Added on 2 January 2027: signing up
+
+- mastodon.social: open, no approval, from 16 years. The form goes through rules, details and confirming the e-mail: [its settings](https://mastodon.social/api/v2/instance), [sign-up](https://mastodon.social/auth/sign_up). Its [explore page](https://mastodon.social/explore) can be read without an account.
+- pixelfed.social: open, no approval, from 16 years: [its settings](https://pixelfed.social/api/v1/instance). The makers call it a good default: [Pixelfed](https://pixelfed.org/).
+- piefed.social asks for a request that a person approves. Its [chooser](https://piefed.social/auth/instance_chooser) has "Join piefed.social" and "I don't know, help me".
+- Apps ask for the server first, then for e-mail and password: [Fedi.Tips](https://fedi.tips/how-do-i-join-mastodon/).
+- On Lemmy the name can't be changed later, and some servers ask why you want to join: [first steps](https://join-lemmy.org/docs/users/01-getting-started.html).
+
+**Goes out of date fastest:** whether the three doors are open and their age limits, the sizes of the big planets, FediDB's numbers, Meta's numbers, what Threads can do, and the border story.
 
 **Left out:** encrypted messages over ActivityPub (still a draft). Mobilizon's old address, joinmobilizon.org, is for sale; use [mobilizon.org](https://mobilizon.org/).

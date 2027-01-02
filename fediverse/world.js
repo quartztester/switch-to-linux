@@ -2,8 +2,11 @@
    `u` is the step the reader is on (u = 3 means step 3 is in place, 3.5 is halfway to step 4). Every drawing is a function of u.
    The sky is measured in art pixels at full size. S(x, y) turns a place in the sky into a place on the canvas.
    The pixel helpers, the people and the scroll reading come from ../privacy-internet/world.js. */
-(() => {
+(async () => {
 'use strict';
+// The words come first: this waits until the browser says it has shown them, and then hands control back now and then, so a slow phone never freezes.
+// Touching a canvas earlier makes the page wait for the graphics process to start.
+const breathe = () => new Promise(go => setTimeout(go)); await new Promise(go => { new PerformanceObserver(go).observe({ type: 'paint', buffered: true }); setTimeout(go, 1000); }); await breathe();
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -22,14 +25,22 @@ const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), a = ease
   return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), a), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), a), b); };
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(lerp(v, q[i], t)).toString(16).padStart(2, '0')).join(''); };
+// Drawn in software: these pictures are tiny, and starting the graphics card would freeze a slow phone for a moment.
+const pen = c => c.getContext('2d', { willReadFrequently: true });
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // Painting every sprite at once would freeze a phone, so each waits until it is first drawn or the browser is idle.
-const unpainted = [], ready = c => { c.paint?.(); return c; };
+// A frame paints until `until` at most and goes on in the next one. `late` says that something in this frame isn't painted yet.
+// Until the first whole picture (`unveiled`), a frame stops at that point, because nobody can see it yet.
+let until = Infinity, late = false, unveiled = false;
+const HALT = {}, unfinished = () => { late = true; if (!unveiled) throw HALT; };
+let wake = () => {}; // starts the painter again when it had run out of work
+const unpainted = [], ready = c => { if (c.paint) { c.paint(until); if (c.paint) unfinished(); } return c; };
 function make(w, h, fn) { // fn(x, y) returns '#rrggbb' or null
-  const c = canvas(w, h); unpainted.push(c); let y = 0, im; const seen = {}; c.paint = (until = Infinity) => { const g = c.getContext('2d'); im ||= g.createImageData(w, h); // stops between rows when its time is up
-  for (; y < h; y++) { if (performance.now() > until) return; for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
-    const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; } }
-  g.putImageData(im, 0, 0); im = c.paint = null; }; return c;
+  const c = canvas(w, h), seen = {}; unpainted.push(c); let y = 0, im; c.paint = until => { // stops between rows when its time is up
+    for (; y < h; y++) { if (performance.now() > until) return; im ||= pen(c).createImageData(w, h); for (let x = 0; x < w; x++) { const col = fn(x, y); if (!col) continue;
+      const [r, gg, b] = seen[col] ||= rgb(col), i = (y * w + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; } }
+    pen(c).putImageData(im, 0, 0); im = c.paint = null; };
+  return c;
 }
 const shade = (pal, v, x, y, d = .8) => pal[clamp(Math.floor(v * pal.length + bay(x, y) * d), 0, pal.length - 1)];
 const lit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return clamp((-nx * .5 - ny * .65 + nz * .57) * .55 + .42); };
@@ -43,7 +54,7 @@ function text(s, x, y, c) { g.fillStyle = c; for (const ch of s) { const f = FON
 
 /* ---------- materials ---------- */
 const glowCache = {};
-function glow(x, y, r, c, a = 1) { const k = c + r, tint = [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6))); const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6;
+function glow(x, y, r, c, a = 1) { const k = c + r; let tint; const s = glowCache[k] ||= make(2 * r, 2 * r, (i, j) => { const v = clamp(1 - Math.hypot(i - r + .5, j - r + .5) / r) ** 1.6; tint ||= [0, 1, 2, 3, 4, 5, 6, 7].map(n => mix('#000000', c, Math.min(1, n / 6)));
     const q = Math.floor(v * 6 + bay(i, j) + .5); return q > 0 ? tint[q] : null; });
   g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; put(s, x - r, y - r); g.restore(); }
 const wrap = (x, y, p) => { const xi = Math.floor(x), yi = Math.floor(y), a = ease(x - xi), b = ease(y - yi), h = (i, j) => hash(i % p, (j % p) + p * 31); return lerp(lerp(h(xi, yi), h(xi + 1, yi), a), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), a), b); };
@@ -58,6 +69,7 @@ FONT['?'] = '71202'; FONT['#'] = 57575;
 const loop = (len, still = .5, off = 0) => calm.matches ? still : (T / len + off) % 1;
 const line = (a, b, c, sag = 0) => { const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))); for (let i = 0; i <= n; i++) R(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n) + Math.sin(i / n * 3.1416) * sag, 1, 1, c); };
 
+await breathe();
 /* ---------- the sky: a solar system is one kind of place, a planet in it is a server, a ship is a client ---------- */
 FONT['@'] = 75743; FONT[','] = '00024'; FONT['+'] = '02720'; FONT["'"] = 22000;
 let hold = 'friends', gate = 'limit', cross = 'good';
@@ -109,7 +121,7 @@ function ball(p, r) { const [crust, land, sea] = LOOK[p.k], big = p.big, o = p.s
   const n = noise(X * 2.6 + p.s * 7.3 + 20, Y * 3.4 + p.s * 3.1 + 20) * .7 + noise(X * 7 + p.s + 20, Y * 8 + 40) * .3;
   return n > .52 ? shade(land, v * .9 + (n - .52) * .5, i, j) : n > .49 ? land[0] : shade(sea, v * .9, i, j); }); }
 // While the page is moving, a big bitmap may come a moment later. Until then the caller shows something coarser.
-const soon = c => { if (!c.paint || calm.matches || c.width < 80) return ready(c); const i = unpainted.indexOf(c); if (i > 0) unpainted.unshift(...unpainted.splice(i, 1)); return null; };
+const soon = c => { if (!c.paint || c.width < 80) return ready(c); late = true; const i = unpainted.indexOf(c); if (i > 0) unpainted.unshift(...unpainted.splice(i, 1)); wake(); return null; };
 const balls = p => p.lod ||= (p.big && p !== GIANT ? [.25, .12] : [1, .5, .25, .12]).map(q => ({ q, c: ball(p, Math.max(3, Math.round(p.r * q))) }));
 
 /* ---------- buildings: one for each app. The slot shows what it was made for ---------- */
@@ -158,39 +170,44 @@ const DRAW = {
 };
 const CROWN = make(22, 20, (x, y) => { const X = (x - 10.5) / 11, Y = (y - 9.5) / 10; return X * X + Y * Y > 1 - hash(x >> 1, y >> 1) * .16 ? null : shade(GRASS, lit(X, Y) * 1.05 - .04 + (hash(x >> 1, y >> 1) - .5) * .16, x, y); });
 const BW = 120, BH = 170, sprites = {};
-const sprite = k => { let c = sprites[k]; if (!c) { c = sprites[k] = canvas(BW, BH); const old = g; g = c.getContext('2d'); g.translate(BW / 2, BH - 6); DRAW[k](); g = old; } return c; };
-const badge = k => { const n = k + '~'; let c = sprites[n]; if (!c) { c = sprites[n] = canvas(BW >> 2, BH >> 2); const q = c.getContext('2d'); q.drawImage(sprite(k), 0, 0, BW >> 2, BH >> 2); } return c; }; // for planets far away
+const NOTHING = canvas(1, 1), sprite = k => { let c = sprites[k]; if (!c) { if (performance.now() > until) { unfinished(); return NOTHING; } c = sprites[k] = canvas(BW, BH); const old = g; g = pen(c); g.translate(BW / 2, BH - 6); const end = until; until = Infinity; DRAW[k](); until = end; g = old; } return c; };
+const badge = k => { const n = k + '~'; let c = sprites[n]; if (!c) { const full = sprite(k); if (full === NOTHING) return full; c = sprites[n] = canvas(BW >> 2, BH >> 2); const q = pen(c); q.drawImage(full, 0, 0, BW >> 2, BH >> 2); } return c; }; // for planets far away
 
+await breathe();
 /* ---------- camera: scrolling flies nearer and farther ---------- */
 // x and y: what the camera looks at. z: size, 1 is close. rot: how far Anna's planet has turned, so each step shows another side of it.
 const PAIR = { x: 952, y: -92, z: .52, rot: -1.26 }, WIDE = { x: 1420, y: -40, z: .18 };
 const SCENE = [{ x: 70, y: -70, z: .3 }, { x: 0, y: -388, z: 1 }, { x: 0, y: -388, z: 1 }, { x: -580, y: -175, z: .2, span: [1900, 1660] }, { x: 581, y: -684, z: .6 }, { x: 789, y: 3, z: 1, rot: 0 }, { x: 789, y: 3, z: 1, rot: -1.26 }, PAIR, { x: 960, y: -12, z: .42 }, { x: 1000, y: 0, z: .36 }, { x: 789, y: 3, z: .82, rot: -1.26 },
   { x: 1750, y: -540, z: .4 }, { x: 1790, y: 420, z: .4 }, { x: 1060, y: 836, z: .4 }, WIDE, WIDE, { x: 1130, y: 60, z: .155 }, { x: 789, y: -51, z: 1, rot: -2.52 }, { x: 1255, y: -248, z: .64 }, PAIR, { x: 789, y: -35, z: 1, rot: -3.78 }, { x: 1000, y: 40, z: .155, rot: -5.02 }];
-const stage = $('#stage'), cv = $('#world'), ctx = cv.getContext('2d'), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
+const stage = $('#stage'), cv = $('#world'), ctx = pen(cv), steps = $$('.step'), cards = steps.map(s => $('.card', s)), labels = $$('#labels [data-at]').map(el => ({ el, x: +el.dataset.x, y: +el.dataset.y, a: el.dataset.at.split(' ').map(Number) }));
 let W, H, vw, vh, dpr, px, wide, anchors, ends, focus, fits, visible = true;
 let cx = 0, cy = 0, z = 1, fx = 0, fy = 0, homeRot = 0; // the camera now, and where its middle is on the canvas
 const upright = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
 const flight = (a, b, f) => { const e = ease(f), d = Math.hypot(a.x - b.x, a.y - b.y) * Math.min(a.z, b.z) / 300; return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: Math.exp(lerp(Math.log(a.z), Math.log(b.z), e)) / (1 + Math.sin(f * Math.PI) * Math.min(1.4, d * .6)) }; };
 const look = i => { const s = SCENE[i]; return { x: s.x, y: s.y, z: s.z * fits[i] }; };
 const S = (x, y) => [fx + (x - cx) * z, fy + (y - cy) * z];
+// On an upright screen the picture keeps this much room, in art pixels. A card too tall for the rest starts below it and scrolls up over it. Some scenes need more: AIR.
+const AIR = { 3: 192, 9: 165, 14: 165, 21: 160 };
 function layout() {
   dpr = devicePixelRatio || 1; vw = innerWidth; vh = $('#view').clientHeight; wide = !upright.matches;
-  const near = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.round(vw * dpr / 262)); // screen pixels per art pixel
+  const near = Math.max(1, wide && vh < 520 ? Math.round(Math.max(vw * dpr / 620, vh * dpr / 300)) : wide ? Math.round(Math.max(vw * dpr / 480, vh * dpr / 330)) : Math.round(vw * dpr / 216)); // screen pixels per art pixel
   px = near / dpr; const top = stage.getBoundingClientRect().top + scrollY, nav = 56, gap = 12, safeTop = nav + gap, safeBottom = vh - gap, cardTops = [];
-  anchors = []; ends = [];
+  anchors = []; ends = []; const margins = [];
   cards.forEach((c, i) => {
     const r = c.getBoundingClientRect(), y = r.top + scrollY, h = r.height, step = c.closest('.step'), stepTop = step.getBoundingClientRect().top + scrollY;
-    let startTop, start, end;
+    const clear = wide ? safeTop : clamp(nav + (AIR[i] || 140) * px, vh * .44, vh * .62); let startTop, start, end;
     if (i === 0) { start = top; end = Math.max(start, y + h - safeBottom); startTop = y - stepTop; }
-    else if (h <= safeBottom - safeTop) { startTop = wide ? (vh + nav - h) / 2 : vh - h - gap; start = end = y - startTop; }
-    else { startTop = wide ? safeTop : Math.max(safeTop, vh * .35); start = y - startTop; end = y + h - safeBottom; } // a tall card: start at its heading, then hold the scene until it is read
-    cardTops.push(startTop); anchors.push(start); ends.push(end); step.style.scrollMarginTop = `${stepTop - start}px`;
+    else if (h <= safeBottom - clear) { startTop = wide ? (vh + nav - h) / 2 : vh - h - gap; start = end = y - startTop; }
+    else { startTop = clear; start = y - startTop; end = y + h - safeBottom; } // a tall card: start at its heading, then hold the scene until it is read
+    cardTops.push(startTop); anchors.push(start); ends.push(end); margins.push(stepTop - start);
   });
   // The free space beside or above each card: its middle, and how much of the 290 x 270 scene fits in it.
   focus = []; fits = [];
   cards.forEach((c, i) => { const r = c.getBoundingClientRect(), a = wide ? [i ? 0 : r.width + vw * .05, nav, i ? vw - r.width - vw * .05 : vw, vh] : i ? [0, nav, vw, Math.max(nav + 120, cardTops[i])] : [0, cardTops[0] + r.height, vw, vh];
     focus.push([(a[0] + a[2]) / 2 / px, (a[1] + a[3]) / 2 / px]); const fit = Math.min((a[2] - a[0]) / px / 290, (a[3] - a[1]) / px / 270); const { span, z } = SCENE[i]; fits.push(span ? Math.min((a[2] - a[0]) / px / span[0], (a[3] - a[1]) / px / span[1]) / z : fit > .92 ? 1 : Math.max(.3, fit)); });
   W = Math.ceil(vw / px); H = Math.ceil(vh / px); cv.width = W; cv.height = H; cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px';
+  // Measure everything first: changing one step while measuring the next makes the browser lay out the page again each time.
+  cards.forEach((c, i) => { c.closest('.step').style.scrollMarginTop = `${margins[i]}px`; });
 }
 function readU() {
   const s = scrollY; if (s <= ends[0]) return 0;
@@ -230,6 +247,7 @@ const bubble = (x, b) => { g.save(); g.globalAlpha *= .12; disc(x, b - 7, 9, 9, 
 const body = (p, a, who, held, sit) => on(p, a, () => { const b = person(0, 2, ...who, sit); bubble(0, b); if (held) handheld(6, b + 1, held); });
 const near = (u, n, w = .42) => clamp((w - Math.abs(u - n)) / w * 2.4);
 
+await breathe();
 /* ---------- the mail ---------- */
 // A mail rocket: a small ship with an envelope on its side. a is the way it flies, k how large it is drawn.
 const mail = (x, y, k = 1, a = 0, c = '#f7fbfa') => { x = Math.round(x); y = Math.round(y); if (k < .6) { R(x - 3, y - 1, 6, 3, c); R(x - 5, y, 2, 1, '#ff8a3a'); R(x - 1, y - 1, 2, 2, '#e0202c'); return; }
@@ -245,6 +263,7 @@ function dots(way, c, a = 1, upto = 1, gap = 6) { g.save(); g.globalAlpha = a; g
 const heading = (way, t, back) => { const p = way(t - .01), q = way(t + .01); return Math.atan2(q[1] - p[1], q[0] - p[0]) + (back ? Math.PI : 0); };
 const LINKS = []; { const all = [...Object.values(SYS).flatMap(o => o.planets), ...SMALL]; all.forEach((p, i) => all.map((q, j) => [Math.hypot(p.x - q.x, p.y - q.y), j]).filter(([, j]) => j > i).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, j]) => LINKS.push(road(p, all[j], .12)))); [[M1, L2], [M3, P1], [P1, V1], [PF, V1], [HOME, M1]].forEach(([p, q]) => LINKS.push(road(p, q, .1))); }
 
+await breathe();
 /* ---------- the background: stars at three depths ---------- */
 const HAZE = make(256, 256, (x, y) => { const v = wrap(x / 32, y / 32, 8) * .6 + wrap(x / 16, y / 16, 16) * .3; return shade(['#0b0920', '#0f0c2a', '#151036', '#1e1547', '#2a1c5a'], (v - .2) * 1.15, x, y, .9); });
 const CLOUD = make(256, 256, (x, y) => { const v = wrap(x / 64 + 3, y / 64 + 5, 4) * .7 + wrap(x / 16, y / 16, 16) * .3 + bay(x, y) * .12; return v > .72 ? '#5a2a72' : v > .64 ? '#43246a' : v > .57 ? '#2e1c58' : null; });
@@ -257,7 +276,7 @@ const CROWD = [['#57a644', '#5b3520', '#e0b088'], ['#e8962a', '#1b2433', '#8a5a3
 // Step 3: every big platform, and one bright dot for the Fediverse, at the same scale.
 const DOT = { x: 190, y: -600 };
 function giants(u) { if (u < 2 || u > 3.9) return; BIG.slice(1).forEach(p => reveal(p, u, () => { if (!inView(p, 60)) return; const n = Math.round(p.r / 11); for (let i = 0; i < n; i++) stand(p, (i + hash(i, p.s) * .5) / n * TAU, i % 4 ? 'block' : 'dead', .7 + hash(i, p.s + 4) * .5); globe(p); })); }
-function giantNames(u) { const a = near(u, 3, .5); if (!a) return; g.globalAlpha = a; BIG.forEach(p => { const [x, y] = S(p.x, p.y + (p.r > 200 ? 0 : p.r)); plate(p.name, Math.round(x), Math.round(y) - 4, p.sign); });
+function giantNames(u) { const a = near(u, 3, .5); if (!a) return; g.globalAlpha = a; BIG.forEach(p => { const [x, y] = S(p.x, p.y + (p.r > 200 ? 0 : p.r)); plate(wide ? p.name : p.name.split(' /')[0], Math.round(x), Math.round(y) - 4, p.sign); });
   const [x, y] = S(DOT.x, DOT.y).map(Math.round), k = calm.matches ? 0 : Math.round(Math.sin(T * 3) * 1.4); glow(x, y, 14, '#6a4fb8', a); R(x - 1, y - 1, 2, 2, '#fff6cf'); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { const X = x + i * (8 + k), Y = y + j * (8 + k); R(X - (i > 0 ? 3 : 0), Y, 4, 1, '#f6c64d'); R(X, Y - (j > 0 ? 3 : 0), 1, 4, '#f6c64d'); }); g.globalAlpha = 1; }
 function giant(u) { if (!inView(GIANT, 160)) return; const close = z > .45;
   for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + .1; if (Math.abs(a) > .36 && Math.abs(a - TAU) > .36 && (close ? Math.abs(Math.sin(a / 2)) < .5 : true)) stand(GIANT, a, i % 3 ? 'block' : 'dead', i % 3 ? .8 + hash(i, 4) * .5 : 1.2); }
@@ -273,7 +292,7 @@ function home(u) { if (!inView(HOME)) return; const r = homeRot, gone = ramp01(u
   stand(HOME, r - .72, 'tree'); stand(HOME, r + .63, 'lamp'); stand(HOME, r + 1.9, 'tree'); if (u > 4.95 && u < 18.6 && Math.abs(u - 10) > .45 || u > 19.6) on(HOME, r + 3.14, () => ship(false)); stand(HOME, r + 4.5, 'tree'); stand(HOME, r, 'desk'); stand(HOME, r + 1.26, 'lemmy'); stand(HOME, r + 2.52, 'boxes'); stand(HOME, r + 3.78, 'bench');
   on(HOME, r, () => { const n = calm.matches ? 5 : Math.floor(T * 3) % 7; for (let i = 0; i < 5; i++) R(-3, -37 + i * 2.6, 6 + hash(i, n > i ? 1 : 2) * 10, 1, i < n ? '#93cc52' : '#2f70b4'); if (!gone) R(16, -21, 2, 1, '#93cc52'); });
   body(HOME, r - .33, ANA); if (u < 18.6 || u > 19.6) body(HOME, r + 1.26 - .5, SAM, u > 5.5 && u < 16 ? '#bdeef6' : null); body(HOME, r + 1.26 + .46, CROWD[0]);
-  body(HOME, r + 3.78 - .02, ANA, null, true); globe(HOME, Math.max(gone * .72, night * .35)); if (night) on(HOME, r + 3.78 + .3, () => glow(0, -28, 26, '#8a7030', night)); if (gone > .1) { const [x, y] = S(HOME.x, HOME.y); g.globalAlpha = gone; plate('CLOSING', x, y - 4, '#b3202a'); g.globalAlpha = 1; } }
+  body(HOME, r + 3.78 - .02, ANA, null, true); globe(HOME, Math.max(gone * .72, night * .35)); if (night) on(HOME, r + 3.78 + .3, () => glow(0, -28, 26, '#8a7030', night)); if (gone > .1) { const [x, y] = S(HOME.x, HOME.y); g.globalAlpha = gone; plate('CLOSING', x, y - (wide ? 4 : 16), '#b3202a'); g.globalAlpha = 1; } }
 const ITEM = { mastodon(x, y) { paper(x - 9, y - 6, 18, 12); R(x - 6, y - 3, 12, 1, '#66758a'); R(x - 6, y, 9, 1, '#66758a'); R(x + 4, y + 2, 3, 2, '#8a5cc7'); }, pixelfed(x, y) { paper(x - 15, y - 12, 30, 24, '#c48d52'); catPic(x - 12, y - 9); }, lemmy(x, y) { paper(x - 10, y - 9, 20, 17, '#e8b04c'); R(x - 10, y - 12, 9, 3, '#e8b04c'); [0, 1, 2].forEach(i => R(x - 8, y - 7 + i * 2, 17, 1, '#ffffff')); R(x + 3, y + 1, 6, 6, '#93cc52'); R(x + 5, y + 2, 2, 4, '#0d1220'); R(x + 4, y + 3, 4, 1, '#0d1220'); }, peertube(x, y) { disc(x, y, 9, 9, '#0d1220'); disc(x, y, 8, 8, '#98a8b8'); [[0, -4], [4, 0], [0, 4], [-4, 0]].forEach(([a, b]) => disc(x + a, y + b, 1, 1, '#0d1220')); disc(x, y, 1, 1, '#0d1220'); } };
 // Cargo flies between planets. Its shape shows what the system is for: folders, postcards, framed photos, reels.
 const CARGO = { forum: 'lemmy', short: 'mastodon', photo: 'pixelfed', video: 'peertube' };
@@ -292,7 +311,7 @@ function fleet(u) { if (Math.abs(u - 10) > .7) return; const out = 1 - ramp01(u,
 // Step 14: what gets from one system to another. Step 15: which systems a ship can visit.
 const ROADS = { good: [road(M3, P1, .12), 'OPEN', '#1f6b41', 'pixelfed'], part: [road(L2, M1, .12), 'NARROW', '#8a5208', 'lemmy'], no: [road(HOME, M1, .22), 'NO ROAD', '#b3202a', 'mastodon'] };
 function crossing(u) { let a = near(u, 14); if (a > 0) Object.entries(ROADS).forEach(([k, [w, sign, c, kind]]) => { const on = k === cross, b = a * (on ? 1 : .25); dots(w, on ? mix(c, '#ffffff', .45) : '#6f5fc0', b, k === 'no' ? .5 : 1); if (!on) return; const t = loop(4.5, k === 'no' ? .42 : .7), q = k === 'no' ? Math.min(t, .46) : t, [x, y] = S(...w(q)), [mx, my] = S(...w(.5)); g.save(); g.globalAlpha = b * (k === 'no' && t > .8 ? 0 : 1); k === 'part' && q > .5 ? cargo('mastodon', x, y, heading(w, q)) : cargo(kind, x, y, heading(w, q)); g.restore(); g.globalAlpha = b; plate(sign, mx, my - 26, c); g.globalAlpha = 1; });
-  a = near(u, 15); if (a > 0) [[[L2, PF], FLEET[1][2], 'VOYAGER', .1], [[M3, P1], ['#3a9cd0', '#1f5f8a', '#143f5e', '#a9dcea'], 'FEDILAB', .6]].forEach(([[p, q], c, name, off]) => { const w = road(p, q, name === 'VOYAGER' ? -.5 : .12), v = loop(9, .5, off), t = v < .5 ? v * 2 : 2 - v * 2, back = v >= .5, [x, y] = S(...w(ease(t))); dots(w, c[3], a); g.save(); g.globalAlpha = a; g.translate(Math.round(x), Math.round(y)); g.save(); g.rotate(heading(w, clamp(ease(t), .02, .98), back) + Math.PI / 2); g.scale(.7, .7); g.translate(0, 22); ship(true, c); g.restore(); plate(name, 0, 20, c[2]); g.restore(); }); }
+  a = near(u, 15); if (a > 0) [[[L2, PF], FLEET[1][2], 'VOYAGER', .1], [[M3, P1], ['#3a9cd0', '#1f5f8a', '#143f5e', '#a9dcea'], 'FEDILAB', .68]].forEach(([[p, q], c, name, off]) => { const w = road(p, q, name === 'VOYAGER' ? -.5 : .12), v = loop(9, .32, off), t = v < .5 ? v * 2 : 2 - v * 2, back = v >= .5, [x, y] = S(...w(ease(t))); dots(w, c[3], a); g.save(); g.globalAlpha = a; g.translate(Math.round(x), Math.round(y)); g.save(); g.rotate(heading(w, clamp(ease(t), .02, .98), back) + Math.PI / 2); g.scale(.7, .7); g.translate(0, 22); ship(true, c); g.restore(); plate(name, 0, 20, c[2]); g.restore(); }); }
 const letter = (way, u, n, len, off, still) => { const a = near(u, n); if (!a) return; dots(way, '#b9a7f0', a * .7); const t = loop(len, still, off); g.save(); g.globalAlpha = a; mail(...S(...way(t)), 1, heading(way, t)); g.restore(); };
 const LETTERS = [road(...EMAIL, .3), road(EMAIL[1], EMAIL[0], .3)], REPLY = road(L2, HOME, .2), CROSS = road(STRANGER, L2, .1), MOVE = road(HOME, L2, .3);
 function draw(u, t) {
@@ -306,7 +325,7 @@ function draw(u, t) {
   EMAIL.forEach(p => reveal(p, u, () => { if (!inView(p)) return; planet(p); if (z > .4) { const [x, y] = S(p.x, p.y - p.r - 46); plate(p.name, x, y - 5, p.k === 'gmail' ? '#b3302a' : '#0e5060'); } }));
   reveal(HOME, u, () => home(u)); net(u); names(u); fleet(u); crossing(u);
   SUNS.forEach(o => sunName(o, u)); voyage(u); scenes(u);
-  labels.forEach(l => { const show = u >= l.a[0] && u <= l.a[1]; l.el.classList.toggle('on', show); if (!show) return; const hw = l.el.offsetWidth / 2, [x, y] = S(l.x, l.y), X = clamp(x * px, hw + 6, innerWidth - hw - 6); l.el.style.transform = `translate(${Math.round(X - hw)}px,${Math.round(y * px - 14)}px)`; });
+  labels.forEach(l => { const show = u >= l.a[0] && u <= l.a[1]; l.el.classList.toggle('on', show); if (!show) return; const hw = l.el.offsetWidth / 2, [x, y] = S(l.x, l.y), X = clamp(x * px, hw + 6, innerWidth - hw - 6); l.el.style.transform = `translate(${Math.round(X - hw)}px,${Math.round(Math.max(y * px - 14, 62))}px)`; });
 }
 // Sam's ship: where it is at each step, until it lands on Anna's planet at step 5.
 const PATH = [[430, -290], [330, -300], [290, -190], [310, -400], [590, -526], [789, -100]];
@@ -318,7 +337,7 @@ function scenes(u) {
   LETTERS.forEach((w, n) => letter(w, u, 4, 3.8, n * .5, .5));
   if ((a = near(u, 7)) > 0) { on(L2, .56, () => { g.globalAlpha = a; bubble(0, person(0, 2, ...KIM)); g.globalAlpha = 1; }); g.globalAlpha = a; const [x, y] = S(L2.x + 62, L2.y - 128).map(Math.round); paper(x - 26, y - 12, 52, 20, '#fff6cf'); R(x - 6, y + 8, 5, 4, '#fff6cf'); text('GOOD CAT!', x - 17, y - 4, '#0f1d33'); const w = MOVE, t = loop(4.4, .5); dots(w, '#b9a7f0', a * .7); g.save(); g.globalAlpha = a; cargo('pixelfed', ...S(...w(t)), heading(w, t), .85); g.restore(); letter(REPLY, u, 7, 4, .3, .5); }
   if ((a = near(u, 18)) > 0) { const t = loop(5, .42), stop = .56, limit = gate === 'limit', shut = gate === 'suspend', q = shut ? Math.min(t * 1.4, stop) : t; g.globalAlpha = a; dots(CROSS, '#b9a7f0', a * .7, shut ? stop : 1); const [x, y] = S(...CROSS(stop)), m = S(...CROSS(q));
-    if (gate !== 'self') { R(x - 3, y - 24, 6, 50, '#0d1220'); for (let i = 0; i < 12; i++) R(x - 2, y - 23 + i * 4, 4, 4, i & 1 ? '#ffffff' : shut ? '#e0202c' : '#e8962a'); plate(shut ? 'CLOSED' : 'SLOW', x, y - 36, shut ? '#b3202a' : '#7a4a10'); } else { const [X, Y] = S(L2.x + 52, L2.y - 72); plate('NOT FOR ME', X, Y - 34, '#4a2f86'); }
+    if (gate !== 'self') { R(x - 3, y - 24, 6, 50, '#0d1220'); for (let i = 0; i < 12; i++) R(x - 2, y - 23 + i * 4, 4, 4, i & 1 ? '#ffffff' : shut ? '#e0202c' : '#e8962a'); plate(shut ? 'CLOSED' : 'QUIET', x, y - 36, shut ? '#b3202a' : '#7a4a10'); } else { const [X, Y] = S(L2.x + 52, L2.y - 72); plate('NOT FOR ME', X, Y - 34, '#4a2f86'); }
     g.globalAlpha = a * (limit && q > stop ? .45 : shut && t > .8 ? 0 : 1); mail(...m, 1, heading(CROSS, q), shut && q >= stop ? '#ff8a7a' : '#f7fbfa'); g.globalAlpha = 1; }
   if ((a = near(u, 19)) > 0) { dots(MOVE, '#f6c64d', a * .8); const t = calm.matches ? .5 : ease(clamp(loop(7) * 1.3)); g.save(); g.globalAlpha = a; { const [x, y] = S(...MOVE(t)); g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(heading(MOVE, clamp(t, .02, .98)) + Math.PI / 2); g.scale(.85, .85); g.translate(0, 22); ship(true); disc(0, -25, 3, 3, SAM[2]); R(-3, -29, 7, 3, SAM[1]); g.restore(); } g.restore(); const [x, y] = S(HOME.x + 46, HOME.y + 40); g.globalAlpha = a; ITEM.pixelfed(Math.round(x), Math.round(y)); g.globalAlpha = 1; }
   if ((a = near(u, 20)) > 0) { g.globalAlpha = a; const [X, Y] = S(HOME.x, HOME.y - HOME.r - 62), x = Math.round(X) - 48, y = Math.round(Y) - 36; paper(x, y, 96, 52, '#fff6cf'); R(x + 48, y + 5, 1, 42, '#d9c07a'); text('PRIVATE', x + 6, y + 6, '#b3202a'); ['HI KIM,', 'MY CODE', 'IS 4711'].forEach((s, i) => text(s, x + 6, y + 18 + i * 9, '#0f1d33')); paper(x + 76, y + 6, 13, 15, '#8a5cc7'); disc(x + 82, y + 13, 3, 3, '#f6c64d'); [0, 1, 2].forEach(i => R(x + 56, y + 30 + i * 6, 32 - i * 6, 1, '#66758a')); g.globalAlpha = 1; }
@@ -326,8 +345,9 @@ function scenes(u) {
   if ((a = near(u, 21, .6)) > 0) { g.globalAlpha = a; for (let i = 0; i < 25; i++) { const q = -1.05 + i / 24 * 2.1, [x, y] = S(Math.cos(q) * 455, Math.sin(q) * 455); R(x - 2, y - 3, 4, 6, i & 1 ? '#ffffff' : '#e0202c'); } [-.5, .02, .52].forEach((q, i) => { const t = loop(5, .8, i * .33), d = Math.min(330 + t * 190, 425), [x, y] = S(Math.cos(q) * d, Math.sin(q) * d); g.globalAlpha = a * (t > .85 ? 0 : 1); mail(x, y, 1, q, t > .5 ? '#ff8a7a' : '#f7fbfa'); }); g.globalAlpha = a; const [x, y] = S(455, 0); plate('CLOSED', x + 22, y - 4, '#b3202a'); g.globalAlpha = 1; }
 }
 let U = null;
-function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; draw(U, t); }
+function frame(ms) { requestAnimationFrame(frame); if (!visible) return; const t = calm.matches ? 10 : ms / 1000; let u = readU(); if (calm.matches) u = Math.round(u); if (U === null || calm.matches || Math.abs(u - U) > 2) U = u; else U += (u - U) * .16; if (Math.abs(U - u) < .0005) U = u; until = performance.now() + (unveiled ? 6 : 3); late = false; try { draw(U, t); } catch (e) { if (e !== HALT) throw e; cv.width = W; /* also forgets half-finished settings */ } until = Infinity; if (!late && !unveiled) { unveiled = true; cv.style.opacity = 1; } }
 
+await breathe();
 /* ---------- small signs below the story ---------- */
 const SIGN = {
   talk() { R(1, 2, 14, 9, '#b38ae0'); R(4, 11, 3, 3, '#b38ae0'); R(3, 5, 10, 1, '#1b1340'); R(3, 8, 7, 1, '#1b1340'); R(9, 8, 10, 6, '#f6c64d'); R(14, 14, 2, 2, '#f6c64d'); },
@@ -340,14 +360,39 @@ const SIGN = {
   pen() { for (let i = 0; i < 11; i++) R(5 + i, 13 - i, 3, 3, i > 8 ? '#f0605a' : '#f6c64d'); R(3, 14, 3, 3, '#ffffff'); R(2, 17, 14, 1, '#98a8b8'); },
   day() { R(2, 3, 16, 14, '#ffffff'); R(2, 3, 16, 4, '#e0202c'); R(5, 1, 2, 4, '#98a8b8'); R(13, 1, 2, 4, '#98a8b8'); R(11, 11, 4, 4, '#f6c64d'); R(5, 9, 2, 2, '#98a8b8'); R(9, 9, 2, 2, '#98a8b8'); R(5, 13, 2, 2, '#98a8b8'); }
 };
-$$('[data-sign]').forEach(c => { g = c.getContext('2d', { willReadFrequently: true }); SIGN[c.dataset.sign](); });
+$$('[data-sign]').forEach(c => unpainted.push({ paint() { this.paint = null; g = pen(c); SIGN[c.dataset.sign](); } })); // one by one, while the browser is idle
 
+await breathe();
+/* ---------- small pictures below the story: how to sign up ---------- */
+// Every picture stands on a small planet under the same sky as the story.
+const ground = (w, h, top) => { R(0, 0, w, h, '#0d0a26'); for (let i = 0; i < 46; i++) R(hash(i, 90) * w, hash(i, 91) * h, 1, 1, i % 5 ? '#4a3a8a' : '#fff6cf'); for (let x = 0; x < w; x++) { const y = Math.round(top + (x - w / 2) ** 2 / (w * 2.6)); R(x, y, 1, h - y, GRASS[2]); R(x, y, 1, 3, GRASS[4]); if (hash(x, 92) > .7) R(x, y + 4 + hash(x, 93) * 12, 2, 1, GRASS[1]); } };
+const button = (x, y, w, s, on) => { R(x, y + (on ? 1 : 0), w, 12, on ? '#1f6b41' : '#57a644'); if (!on) R(x, y + 11, w, 1, '#1f6b41'); text(s, Math.round(x + (w - s.length * 4 + 1) / 2), y + (on ? 5 : 4), on ? '#ffffff' : '#0d1220'); };
+const spaceman = (x, y, who) => bubble(x, person(x, y, ...who));
+const PICS = {
+  rules() { ground(160, 124, 100); [58, 128].forEach(x => R(x, 70, 4, 34, '#5b3520')); paper(48, 12, 94, 70, '#fff6cf'); text('OUR RULES', 78, 18, '#b3202a'); const n = calm.matches ? 3 : Math.min(3, Math.floor(T % 5)); [0, 1, 2].forEach(i => { const y = 30 + i * 10; R(56, y, 6, 6, '#ffffff'); R(56, y, 6, 1, '#66758a'); R(68, y + 1, [60, 46, 54][i], 2, '#66758a'); if (i < n) { R(57, y + 3, 2, 2, '#2f7f3f'); R(59, y + 1, 2, 3, '#2f7f3f'); R(61, y - 1, 2, 3, '#2f7f3f'); } }); button(72, 63, 46, 'ACCEPT', n === 3); spaceman(26, 106, SAM); },
+  form() { ground(160, 124, 108); paper(30, 8, 100, 92); R(30, 8, 100, 9, '#8a5cc7'); text('SIGN UP', 35, 10, '#ffffff'); const n = calm.matches ? 99 : Math.floor(T % 6 * 5); [['NAME', 'SAM'], ['E-MAIL', 'SAM@MAIL.EXAMPLE'], ['PASSWORD', '........']].forEach(([a, b], i) => { const y = 21 + i * 20, k = clamp(n - [0, 3, 19][i], 0, b.length); text(a, 36, y, '#5a35a6'); R(36, y + 7, 88, 10, '#66758a'); R(37, y + 8, 86, 8, '#ffffff'); if (i < 2) text(b.slice(0, k), 40, y + 10, '#0d1220'); else for (let j = 0; j < k; j++) R(40 + j * 5, y + 11, 3, 3, '#0d1220'); }); button(58, 83, 44, 'CREATE', n > 27); },
+  confirm() { ground(160, 124, 104); paper(44, 24, 84, 62, '#fff6cf'); for (let x = 44; x < 128; x += 8) R(x, 24, 4, 2, (x - 44) % 16 ? '#3a9cd0' : '#e0202c'); text('HELLO SAM!', 50, 32, '#0d1220'); R(50, 42, 66, 2, '#98a8b8'); R(50, 47, 52, 2, '#98a8b8'); button(58, 60, 54, 'CONFIRM', calm.matches || T % 4 > 2); mail(loop(5, .45) * 200 - 20, 13, 1); spaceman(20, 108, SAM); },
+  address() { ground(160, 124, 82); stand2('lemmy', 112, 92); spaceman(44, 86, SAM); const tag = (s, x, y, c) => { g.save(); g.translate(x, y); g.scale(2, 2); plate(s, 0, 0, c, c === '#f6c64d' ? '#0d1220' : '#ffffff'); g.restore(); }; tag('@SAM', 44, 30, '#f6c64d'); tag('@ANNA.EXAMPLE', 84, 102, '#1f6b41'); },
+  follow() { ground(160, 124, 100); g.save(); g.translate(52, 14); g.scale(2, 2); paper(-3, -3, 30, 24, '#c48d52'); catPic(0, 0); g.restore(); const k = calm.matches || T % 3 > 1.2; plate('#CATS', 62, 62, k ? '#1f6b41' : '#5a35a6'); plate('#GARDENING', 132, 72, '#5a35a6'); R(131, 81, 2, 24, '#5b3520'); if (k) { R(106, 8, 5, 5, '#e0202c'); R(112, 8, 5, 5, '#e0202c'); R(106, 11, 11, 3, '#e0202c'); R(108, 14, 7, 2, '#e0202c'); R(110, 16, 3, 2, '#e0202c'); } spaceman(26, 106, SAM); spaceman(92, 104, KIM); },
+  listing() { ground(240, 160, 146); paper(30, 12, 180, 126); put(ball({ k: 'ana', s: 11, r: 80 }, 20), 37, 24); const line2 = (n, s, y, c) => { disc(92, y + 5, 7, 7, '#f6c64d'); g.save(); g.translate(89, y); g.scale(2, 2); text(String(n), 0, 0, '#0d1220'); g.restore(); g.save(); g.translate(106, y); if (c) { R(-3, -4, 40, 18, c); } g.scale(2, 2); text(s, 0, 0, c ? '#ffffff' : '#0d1220'); g.restore(); }; line2(1, 'ANNA.EXAMPLE', 26); line2(2, 'GARDENS', 54); line2(3, '1200 PEOPLE', 82); line2(4, 'OPEN', 110, '#1f6b41'); }
+};
+const stand2 = (k, x, y) => put(sprite(k), x - BW / 2, y - BH + 6);
+const pics = $$('canvas[data-pic]'), seenPics = new Set(); let ptick = 0;
+const drawPic = (c, t) => { T = t; g = pen(c); g.clearRect(0, 0, c.width, c.height); PICS[c.dataset.pic](); };
+const drawPics = ms => { requestAnimationFrame(drawPics); if (calm.matches || ms - ptick < 48) return; ptick = ms; seenPics.forEach(c => drawPic(c, ms / 1000)); };
+const picWatch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seenPics.add(e.target); drawPic(e.target, performance.now() / 1000); } else seenPics.delete(e.target); }), { rootMargin: '80px' });
+pics.forEach(c => picWatch.observe(c)); requestAnimationFrame(drawPics);
+// A link to a closed answer opens it.
+const openCase = () => { if (location.hash === '#case') { $('#case').open = true; $('#case').scrollIntoView(); } }; addEventListener('hashchange', openCase); $$('a[href="#case"]').forEach(a => a.addEventListener('click', () => { $('#case').open = true; })); openCase();
+
+await breathe();
 /* ---------- buttons: what holds Sam, which border, which road ---------- */
 const picks = { hold: v => { hold = v; }, gate: v => { gate = v; }, cross: v => { cross = v; } };
 Object.entries(picks).forEach(([k, set]) => $$(`button[data-${k}]`).forEach(b => b.addEventListener('click', () => { const v = b.dataset[k]; set(v); $$(`button[data-${k}]`).forEach(o => o.setAttribute('aria-pressed', o === b)); $$(`p[data-${k}]`).forEach(p => p.hidden = p.dataset[k] !== v); refit(); })));
 
+await breathe();
 /* ---------- a mail rocket flies along the top to show how far you are ---------- */
-const roll = $('#roll'); roll.width = 36; roll.height = 19; g = roll.getContext('2d'); { const c = calm.matches; T = 0; mail(16, 9, 1); }
+await breathe(); const roll = $('#roll'); roll.width = 36; roll.height = 19; g = pen(roll); { const c = calm.matches; T = 0; mail(16, 9, 1); } await breathe();
 // Stop at each visible section link; hide the letter when that link is inside a closed phone menu.
 const track = () => {
   const max = document.documentElement.scrollHeight - innerHeight, visible = a => a.getClientRects().length && getComputedStyle(a).visibility === 'visible';
@@ -367,8 +412,8 @@ const pause = $('#motion'); function setMotion() { const off = calm.matches; doc
 pause.addEventListener('click', () => { choice = calm.matches ? 'on' : 'off'; store.set(choice); setMotion(); track(); }); quiet.addEventListener('change', setMotion); setMotion();
 $('#links').addEventListener('click', e => { if (e.target.closest('a')) $('#links').hidePopover?.(); });
 const refit = () => { layout(); track(); }; let size = ''; addEventListener('resize', () => { const s = [innerWidth, $('#view').clientHeight, devicePixelRatio].join(); if (s !== size) { size = s; refit(); } }); // a phone also reports a resize when its address bar slides away
-addEventListener('load', refit); document.fonts?.ready.then(refit);
+let fit = 0; const refitSoon = () => { fit ||= requestAnimationFrame(() => { fit = 0; refit(); }); }; addEventListener('load', refitSoon); document.fonts?.ready.then(refitSoon);
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(stage);
-refit(); requestAnimationFrame(frame);
-const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const until = performance.now() + Math.min(5, d.timeRemaining()); while (unpainted.length && performance.now() < until) { const c = unpainted[0]; if (c.paint) c.paint(until); if (!c.paint) unpainted.shift(); } if (unpainted.length) idle(rest); }; idle(rest);
+await breathe(); refit(); requestAnimationFrame(frame);
+const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60)), rest = d => { const end = performance.now() + Math.min(5, d.timeRemaining()); while (unpainted.length && performance.now() < end) { const c = unpainted[0]; c.paint?.(end); if (!c.paint) unpainted.shift(); } if (unpainted.length) idle(rest); else busy = false; }; let busy = false; wake = () => { if (!busy) { busy = true; idle(rest); } }; wake();
 })();

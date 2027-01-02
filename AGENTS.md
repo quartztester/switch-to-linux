@@ -32,6 +32,7 @@ the owner asks.
 | `<pillar>/index.html` | Every word, the layout and all CSS of that pillar |
 | `<pillar>/world.js` | All the art and interaction of that pillar, drawn in code on `<canvas>` |
 | `<pillar>/assets/still/` | The pictures shown when JavaScript is off |
+| `<pillar>/assets/steps/` | Pictures for the steps and cards below the story, cropped from that pillar's stills |
 | `<pillar>/assets/` | Other pictures of that pillar, credited in its `index.html` |
 
 Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/`, pillar 3 is `privacy-internet/` and pillar 4 is `fediverse/`. Each has a scene guide in its `README.md`.
@@ -58,6 +59,9 @@ Pillar 1 is `linux-free-software/`, pillar 2 is `self-hosting-web/`, pillar 3 is
   Sam never searches for the secret; companies guess it. Every real case links to its source in the text.
 - **Pillar 4 is a flight through space.** Scrolling moves nearer and farther. A solar system is one kind of activity, a planet a server (instance), its building the software,
   a person an account, and a ship the client. The big worn planets are the big platforms, each in its own dirty color and sized by its number of people. Several names can do the same job, such as Lemmy and PieFed. There is no head office and no center. Don't use houses here. The start is nearly empty, and each step reveals one new thing.
+- **Text is Atkinson Hyperlegible Next.** One file holds the weights from 400 to 700, for Latin letters. Only the pixel font, Jersey 10, and the lettering drawn in the pictures are different.
+- **Every guide ends with "Your next step":** one small thing to do today, then places to get help, then the next guide. Nothing comes after it but the footer.
+- **Below the story, steps have pictures from the story.** Don't add rows of plain boxes. Put side questions in "Good to know".
 - **Mac stays in its popup.** Outside it, only short pointers.
 - **No app search and no list of where each app comes from.** Both existed and were removed. The answer varies too much by app.
 - **The distro tree must be true.** A branch means descent. Arch does not come from openSUSE. Slackware, Gentoo and NixOS stand alone.
@@ -88,7 +92,7 @@ The owner requires all three, for new pages and for every change to an old one. 
 - Link the page from the hub and from a related pillar, and add it to `sitemap.xml`.
 - A page that isn't finished gets `noindex` and stays out of the sitemap.
 
-**3. Fast: Google PageSpeed.** Phones: 90 or more for speed and 100 for the other scores. Test locally with Lighthouse, and again at
+**3. Fast: Google PageSpeed.** The goal is 100 in every category, on phones and computers. Below 95 for speed on a phone is a bug. Test locally with Lighthouse, and again at
 [PageSpeed Insights](https://pagespeed.web.dev/) after publishing. Preload only the fonts seen first, give pictures a width and height,
 load pictures below the fold lazily, and draw art only when it is near the screen.
 
@@ -123,6 +127,10 @@ Change `-a` if you are not Claude Code. This file wins if a skill disagrees with
 - The pixel font has capitals, digits and a few symbols. It has no apostrophe. Characters it lacks are skipped silently.
 - `calm.matches` is true when motion is reduced or paused. Every animation needs a still state that makes sense on its own.
 - `snap()` sizes canvases to whole pixels. Sections that size their own canvases are listed in its skip rule.
+- `world.js` starts after the browser has shown the words, and `await breathe()` cuts its start into short tasks. Put one before any new slow part. Inside a frame, `ready()` paints for a few milliseconds and goes on in the next one.
+- Get a canvas context with `pen(c)`. Measure the page first and change it afterwards: doing both in turn inside a loop makes the page slow.
+- `AIR` in each `world.js` holds how much room the picture of a step needs on a phone. A card that is too tall starts below that room and scrolls up over the picture. After moving a scene, check its number at 390 x 664 and 320 x 568.
+- `BOX` (not in the Fediverse guide) holds the size of a scene's subject. On a phone the camera moves closer until the subject fills the room above the card. After changing a scene, look at it on a phone screen: the subject must be large, its signs readable, and nothing important under the menu or the card. Press each button in the card and look again.
 - On phones, the answers behind a card's buttons share one grid cell, so the card keeps its height and never slides over the picture.
   The longest answer sets that height: keep answers about equally long, and look at the picture at 390 x 664.
 - The menu bar is fixed, so a page-overflow check misses it. Look at it at 360 pixels wide.
@@ -153,7 +161,7 @@ There is no test suite in this repository. Check these in a real browser:
 - [ ] With JavaScript off, every section still shows its words and pictures.
 - [ ] With reduced motion on, nothing moves by itself.
 - [ ] The network panel shows no requests to other sites, and no link inside the page is dead.
-- [ ] Lighthouse for phones: 90 or more for speed, 100 for the rest. Take the middle of several runs, because speed varies.
+- [ ] Lighthouse: 100 in every category. Take the middle of several runs, because speed varies, and serve the files compressed, as GitHub Pages does. Look at the last screenshot in the report: a script that failed to start also scores 100.
 - [ ] You looked at screenshots at desktop and phone size. Passing checks do not prove that a picture reads well.
 
 Some sites, such as DistroWatch, gnu.org and the FTC, refuse automated requests. A 403 from them does not prove that a link is broken.

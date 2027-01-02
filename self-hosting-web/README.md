@@ -38,10 +38,20 @@ with one picture: number, phone book, extension, receptionist, private line, cut
 Steps 3 and 4 stay inside scene 2. So in `world.js`, `u` and the `data-at` numbers of labels count two lower than the step from there on.
 The `SCENE` list and the stills use the real step numbers.
 
-Below the story: five basic steps, what to run, the names sorted, short answers and links.
+Below the story: what to run, five basic steps with pictures, the names sorted (closed until you ask for them), short answers, and your next step: YunoHost's demo, places to get help and the next guide.
 
 The helpers, the penguin and the camera were copied from pillar 1. Each pillar keeps its own `world.js`, so a fix in one may be needed in the other.
 The method of the pixelcore skill was used for the art: walls in courses, light worked out per block, things that stand on something.
+
+## Corrected on 2 January 2027
+
+- A local number reaches the laptop, but the reverse proxy picks an app by name. The router must know the name:
+  [YunoHost](https://doc.yunohost.org/en/admin/tutorials/domains/dns_local_network/).
+- YunoHost starts with a certificate that it signed itself: [YunoHost](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
+- Umbrel is a whole system and erases the disk you choose: [Umbrel](https://github.com/getumbrel/umbrel).
+- IBM's 2014 test: almost no loss for processor and memory, but more for heavy disk and network use.
+- People share torrent pieces while they download: [BitTorrent](https://www.bittorrent.org/beps/bep_0003.html).
+- Some Home Assistant devices need their brand's cloud: [Home Assistant](https://www.home-assistant.io/faq/).
 
 ## Verified facts, checked 31 December 2026
 
@@ -49,7 +59,7 @@ The method of the pixelcore skill was used for the art: walls in courses, light 
   [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
 - YunoHost recommends Etcher for the stick. Its page opens at `https://yunohost.local` on most home networks, not all, and the first visit
   brings a certificate warning: [install guide](https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer).
-- YunoHost is a system based on Debian with more than 500 apps, backups, one login, NGINX and Let's Encrypt:
+- YunoHost is a system based on Debian with about 700 apps (713 in its catalog on 2 January 2027), backups, one login, NGINX and Let's Encrypt:
   [what it is](https://github.com/YunoHost/doc/blob/main/docs/admin/02.what_is_yunohost/index.mdx).
 - It offers free names under nohost.me, noho.st and ynh.fr, with dynamic DNS: [domains](https://doc.yunohost.org/en/admin/domains).
 - Its apps get a database in a shared MySQL or PostgreSQL: [packaging](https://github.com/YunoHost/doc/blob/main/docs/dev/50.packaging/15.resources.mdx).
@@ -62,7 +72,7 @@ The method of the pixelcore skill was used for the art: walls in courses, light 
   [features](https://www.proxmox.com/en/products/proxmox-virtual-environment/features).
 - Incus runs system containers, app containers and virtual machines: [introduction](https://linuxcontainers.org/incus/introduction/).
 - Podman has no daemon and can stand in for the `docker` command: [docs](https://docs.podman.io/en/latest/).
-- CasaOS, Runtipi, Cosmos and Umbrel are built on Docker, from their own repositories. CasaOS's newest release was v0.4.15, 19 December 2024.
+- CasaOS, Runtipi, Cosmos and Umbrel are built on Docker (Umbrel is a whole system), from their own repositories. CasaOS's newest release was v0.4.15, 19 December 2024.
 - Containers cost very little speed: [IBM's tests, 2014](https://www.read.seas.harvard.edu/~kohler/class/cs260r-s19/containerperf14.pdf).
 
 - Amazon's fault began at 11:49 PM on 19 October 2025 and ended at 3:01 PM the next day, Pacific time. It also hit Amazon.com:

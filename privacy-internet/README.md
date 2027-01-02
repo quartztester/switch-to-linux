@@ -35,7 +35,7 @@ step, `SCENE` where the camera looks. Steps 4 and 7 pull back to the whole town.
 The dark (`SKY`, `--dread`), the eyes between the houses and the watchers (`pack`) grow until step 11 and are gone by step 14.
 The owner prefers the plain purple watchers (`coat`). Don't redraw them.
 
-Below the story: five jobs, what to swap, Tor and I2P for the curious (`detour`, `data-route`), five questions (a threat model), short answers and links.
+Below the story: five jobs with pictures, what to swap, short answers (the five questions of a threat model are the first one), Tor and I2P for the curious (`detour`, `data-route`), and your next step: Firefox, places to get help and the next guide.
 
 The first version of this page was drawn from the side. It is in the git history, in commit `c906c17`.
 
@@ -50,6 +50,16 @@ The helpers and the people were copied from pillar 2. A fix in one may be needed
 - [awesome-privacy](https://github.com/pluja/awesome-privacy): "avoid this, use that", which became the swap section.
 - [PrivacyTools](https://privacytools.io/): the incognito myth. **It sells some of its places**: several entries are marked "Ad", so the page says so and recommends nothing on its word alone.
 - [DeFlock](https://deflock.org/): what number plate cameras record. Its pages need JavaScript, so read them in a browser.
+
+## Corrected on 2 January 2027
+
+- A cookie is only a number. Unlike an AirTag it sends nothing, and only the company that set it can read it, where it has a tracker. The story says so.
+- Besides California and Colorado, about ten US states make companies respect Global Privacy Control:
+  [Foster Garvey](https://www.foster.com/newsroom/legal-alerts/global-privacy-controls-preparing-for-the-next-wave-of-enforcement/).
+- iPhone location is under Location Services, and Tracking is a separate switch: [Apple](https://support.apple.com/en-us/102647).
+- Firefox's settings were redesigned in 2026. Strict is under Enhanced Tracking Protection. Not yet tried in a real Firefox.
+- Political ads: fitted ads won in one test and not in the other: [PNAS, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10288628).
+- The Kentucky officer: we could not open a report of a plea, so the page only says that a charge is not a conviction.
 
 ## Verified facts, checked 31 December 2026
 

@@ -17,17 +17,16 @@
 <meta property="og:image:alt" content="Pixel art: small houses, phones and computers joined by a web in the night sky, above the roof of a house">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%208%208'%3E%3Cpath%20fill='%23f6c64d'%20d='M1%200h6v1h1v3H7v2H6v1H2V6H1V4H0V1h1z'/%3E%3Cpath%20fill='%23fff6cf'%20d='M2%206h4v2H2z'/%3E%3C/svg%3E">
-<link rel="preload" href="../fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = 'js'</script>
 <style>
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(../fonts/atkinson-400.woff2) format("woff2")}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(../fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400 700;font-display:swap;src:url(../fonts/atkinson-next.woff2) format("woff2")}
 @font-face{font-family:"Jersey 10";font-weight:400;font-display:swap;src:url(../fonts/jersey-10.woff2) format("woff2")}
 :root{--night:#081226;--ink:#0f1d33;--paper:#f7fbfa;--mist:#dbe9ea;--corn:#f6c64d;--leaf:#1f6b41;--soil:#21141b;--edge:clamp(18px,5vw,88px);
   --px:4px;--step:polygon(0 var(--px),var(--px) var(--px),var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)))}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--night);color:var(--ink);font:400 18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--night);color:var(--ink);font:400 18px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,.brand,.label,.big{font-family:"Jersey 10","Arial Narrow",sans-serif;font-weight:400;line-height:.92;text-wrap:balance}
 a{color:inherit;text-underline-offset:.2em}
 [hidden]{display:none!important}
@@ -59,7 +58,7 @@ nav a:not(.brand){font-size:16px;text-decoration:none;padding:8px 0}
 #motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #stage{position:relative}
 #view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
-#world{position:absolute;inset:0 auto auto 0}
+#world{position:absolute;inset:0 auto auto 0;opacity:0;transition:opacity .25s}
 .label{position:absolute;left:0;top:0;white-space:nowrap;font-size:23px;line-height:1;padding:3px 9px 5px;background:var(--ink);color:#fff;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .label.on{opacity:1;visibility:visible}
 .label.hot{background:var(--corn);color:var(--ink)}
@@ -127,14 +126,14 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
   body{font-size:17px}
   nav{gap:8px}
   nav a.keep:not(.brand){display:block;padding:12px 10px;white-space:nowrap}
-  #menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer;clip-path:var(--step)}
+  #menu{display:block;min-height:44px;padding:0 14px;border:0;background:var(--corn);color:var(--ink);font:700 16px/1 "Atkinson Hyperlegible Next",sans-serif;cursor:pointer;clip-path:var(--step)}
   #menu:focus-visible{outline-offset:-6px}
   #links:not(:popover-open){display:none}
   #links{position:fixed;inset:56px 0 auto;width:100%;max-height:calc(100dvh - 56px);overflow:auto;flex-direction:column;align-items:stretch;gap:0;padding:6px 0 14px;background:var(--night)}
   #links::backdrop{background:rgba(8,16,38,.6)}
   nav #links a{font-size:20px;padding:12px var(--edge)}
   #links :focus-visible{outline-offset:-4px;outline-color:#fff;box-shadow:none}
-  #motion{display:flex;align-items:center;gap:12px;width:auto;height:52px;padding:0 var(--edge);font:400 20px/1 "Atkinson Hyperlegible",sans-serif}
+  #motion{display:flex;align-items:center;gap:12px;width:auto;height:52px;padding:0 var(--edge);font:400 20px/1 "Atkinson Hyperlegible Next",sans-serif}
   #motion span{position:static;width:auto;height:auto;clip-path:none}
   .ways,.links{grid-template-columns:minmax(0,1fr)}
   .qa{columns:1}
@@ -194,14 +193,6 @@ footer .big{font-size:clamp(60px,11vw,190px);margin-bottom:30px;color:#fff}
 @media (max-width:899px){
   #links{gap:0}
 }
-.calmly{list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:24px 0}
-.calmly li{counter-increment:c;background:var(--corn);color:var(--ink);padding:18px 20px 22px;clip-path:var(--step)}
-.calmly b{display:block;font:400 32px/1 "Jersey 10",sans-serif}
-.calmly b::before{content:counter(c) ". "}
-.calmly p{font-size:17px;margin-top:8px}
-@media (max-width:1180px){
-  .calmly{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-}
 .versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin:40px 0 36px}
 .versus canvas,.versus .still{display:block;width:100%;height:auto;image-rendering:pixelated}
 .versus section{padding:clamp(22px,3vw,40px);clip-path:var(--step)}
@@ -246,7 +237,7 @@ html:not(.js) .step img{display:block;width:100%;height:auto}
 .steps .pick button{overflow-wrap:anywhere}
 .steps .wide .card{width:min(860px,64vw)}.steps .versus{margin:18px 0 14px;gap:20px 24px}.versus h3{font-size:34px;margin:12px 0 4px}html:not(.js) .step.wide{grid-template-columns:minmax(0,1fr)}html:not(.js) .step.wide .card{margin:auto;width:min(980px,100%)}
 @media (max-width:639px),(max-width:899px) and (orientation:portrait){.steps .wide .card{width:100%}}
-#start{background:#a9dcea;color:var(--ink);padding:clamp(76px,10vw,150px) var(--edge)}.calmly li{background:#fff}
+#start{background:#a9dcea;color:var(--ink);padding:clamp(76px,10vw,150px) var(--edge)}
 #run{background:var(--soil);color:#fff}#run .note{font-size:17px;max-width:44em}
 #names{background:var(--mist)}.sorted{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}.sorted section{color:#fff;padding:26px 28px 30px;clip-path:var(--step)}.sorted h3{font-size:38px;margin-bottom:8px}.sorted dt{font-weight:700;font-size:20px;margin-top:16px}.sorted dd{font-size:17px}
 .qa{margin-top:24px}
@@ -269,6 +260,35 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
   .js .card [aria-live]>[hidden]{display:block!important;visibility:hidden}
 }
 @media (max-width:639px){.chores li{font-size:16px;line-height:1.35}}
+/* Steps with a picture each: three above, two below */
+.walk{list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:32px 0}
+.walk li{counter-increment:c;grid-column:span 2;background:#fff;color:var(--ink);clip-path:var(--step)}
+.walk :is(canvas,img){display:block;width:100%;height:auto;aspect-ratio:160/124;object-fit:cover;background:var(--night);image-rendering:pixelated}
+.walk div{padding:20px 24px 24px}
+.walk h3{font-size:36px;margin-bottom:8px}
+.walk h3::before{content:counter(c) ". "}
+.walk p{font-size:17px}
+.walk p+p{margin-top:10px}
+@media (min-width:900px){.walk li:nth-child(n+4){grid-column:span 3;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr)}.walk li:nth-child(n+4) :is(canvas,img){height:100%}}
+@media (max-width:899px){.walk{grid-template-columns:minmax(0,1fr)}.walk li{grid-column:auto}}
+@media (min-width:600px) and (max-width:899px){.walk li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.walk :is(canvas,img){height:100%}}
+/* The end of the page: one thing to do now, then help, then the next guide */
+.next{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--paper);color:var(--ink);margin-top:36px;clip-path:var(--step)}
+.next>img{display:block;width:100%;height:100%;object-fit:cover;background:var(--night);image-rendering:pixelated}
+.next>div{padding:clamp(22px,3.4vw,52px)}
+.next h3{font-size:clamp(36px,4vw,60px);margin-bottom:14px}
+.next p{font-size:19px}
+.next p+p{margin-top:12px}
+.next .go+p{margin-top:18px}
+.onward{display:flex;align-items:center;gap:clamp(18px,2.4vw,32px);background:var(--night);color:#fff;text-decoration:none;margin-top:56px;clip-path:var(--step)}
+.onward i{flex:none;align-self:stretch;width:240px;min-height:150px;position:relative;overflow:hidden}
+.onward img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-3.125%);image-rendering:pixelated}
+.onward>span{padding:18px 24px 18px 0}
+.onward b{display:block;font:400 clamp(32px,3vw,44px)/1 "Jersey 10",sans-serif;color:var(--corn);margin-bottom:6px}
+.onward:focus-visible{outline-offset:-5px;box-shadow:none}
+@media (hover:hover){.onward:hover b{color:#fff}}
+@media (max-width:639px){.next{grid-template-columns:minmax(0,1fr)}.next>img{aspect-ratio:16/10}.onward{display:block}.onward i{display:block;width:100%;min-height:0;aspect-ratio:16/8}.onward>span{display:block;padding:18px 20px 22px}}
+.fold{margin-top:32px}.fold>summary{display:inline-block;cursor:pointer;font-weight:700;background:var(--ink);color:#fff;padding:14px 22px;clip-path:var(--step)}.fold>summary:focus-visible{outline-color:var(--corn);outline-offset:-6px;box-shadow:none}.fold .sorted{margin-top:16px}
 </style>
 </head>
 <body>
@@ -278,7 +298,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
   <a class="keep" href="#start">The basics</a>
   <button id="menu" type="button" popovertarget="links">Menu</button>
   <div id="links" popover>
-    <a href="#internet">The internet</a><a href="#cloud">The cloud</a><a href="#visit">A visit</a><a href="#away">From anywhere</a><a href="#free">Your freedom</a><a href="#docker">What is Docker?</a><a href="#start">The basics</a><a href="#run">What to run</a><a href="#names">The names</a>
+    <a href="#internet">The internet</a><a href="#cloud">The cloud</a><a href="#visit">A visit</a><a href="#away">From anywhere</a><a href="#free">Your freedom</a><a href="#docker">What is Docker?</a><a href="#run">What to run</a><a href="#start">The basics</a><a href="#names">The names</a>
     <button id="motion" class="live" type="button" title="Pause motion"><i></i><span>Pause motion</span></button>
   </div>
   <canvas id="roll" aria-hidden="true"></canvas>
@@ -344,7 +364,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <p>One building goes wrong, and millions of people feel it. That is because so much of what we do online sits with a few big companies. It doesn't have to.</p>
       <div class="versus">
         <div><canvas data-pic="web0" width="240" height="130" role="img" aria-label="Houses at night, each tied by one line to a tall gray tower. Every light travels to the tower."></canvas><noscript><img class="still" src="assets/still/web0.webp" width="240" height="130" alt="Houses at night, each tied by one line to a tall gray tower. Every light travels to the tower."></noscript><h3>The internet today</h3><p>Every house hangs on the same tower. If it breaks, gets robbed or closes your account, your things go with it.</p></div>
-        <div><canvas data-pic="web1" width="240" height="130" role="img" aria-label="The same houses, joined to each other by the threads of a spider web. Lights travel from house to house. One house is dark, and the others carry on. Nobody sits in the middle."></canvas><noscript><img class="still" src="assets/still/web1.webp" width="240" height="130" alt="The same houses, joined to each other by the threads of a spider web. Lights travel from house to house. One house is dark, and the others carry on. Nobody sits in the middle."></noscript><h3>A true web</h3><p>People keep their own things at home and connect to each other. If one house has trouble, the others go on.</p></div>
+        <div><canvas data-pic="web1" width="240" height="130" role="img" aria-label="The same houses, joined to each other by the threads of a spider web. Lights travel from house to house. One house is dark, and the others carry on. No single company keeps everything."></canvas><noscript><img class="still" src="assets/still/web1.webp" width="240" height="130" alt="The same houses, joined to each other by the threads of a spider web. Lights travel from house to house. One house is dark, and the others carry on. No single company keeps everything."></noscript><h3>A true web</h3><p>People keep their own things at home and connect to each other. If one house has trouble, the others go on.</p></div>
       </div>
       <p><b>One of those houses can be yours.</b> The rest of this page shows how.</p>
     </div></section>
@@ -377,7 +397,7 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <h2>First, look up the number</h2>
       <p>So the phone first asks a phone book: “What is the number of anna.example?” The answer comes back: 203.0.113.7. Now the phone can call Anna's home directly. You never see this happen.</p>
       <p>The internet's phone book is called <b>DNS</b>. A name in it, such as anna.example, is a <b>domain</b>. You usually rent one by the year.</p>
-      <p>The number of a home can change, like when you move. A small helper called <b>dynamic DNS</b> then corrects the phone book.</p>
+      <p>The number of a home can change, even if nobody moves. A small helper called <b>dynamic DNS</b> then corrects the phone book.</p>
     </div></section>
 
     <section class="step" id="line"><noscript><img src="assets/still/step-10.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -418,9 +438,9 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
 
     <section class="step" id="offline"><noscript><img src="assets/still/step-14.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>What if your internet goes down?</h2>
-      <p><b>Inside, life goes on.</b> The outside line is cut, but while the power is on, your Wi-Fi still joins your phone and the laptop. Photos open and films play.</p>
+      <p><b>Inside, life goes on.</b> The outside line is cut, but while the power is on, your Wi-Fi still joins your phone and the laptop. Photos can still open, and films can still play.</p>
       <p><b>From outside, nobody gets through</b> until the line is back.</p>
-      <p>Your laptop also has a second number that works only inside your home. Write it down: without internet, the phone book may not answer.</p>
+      <p>Your laptop also has a second number that works only inside your home. Without internet, the phone book may not answer, and the receptionist needs a name, not only a number. <a href="https://doc.yunohost.org/en/admin/tutorials/domains/dns_local_network/">Teach your router the name</a> before you need it.</p>
     </div></section>
 
     <section class="step" id="free"><noscript><img src="assets/still/step-15.webp" width="868" height="712" alt=""></noscript><div class="card">
@@ -472,32 +492,17 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <p>A computer's <b>memory</b> is like the worktop in a kitchen: everything in use has to fit on it. With <a href="https://www.docker.com/">Docker</a>, several apps may each bring a kitchen of their own. A new computer has room. An old one fills up.</p>
       <p>Old computers are what many people have, above all in developing countries. <a href="https://yunohost.org/">YunoHost</a> lets its apps share.</p>
       <p>The picture shows the idea. It is not a measurement.</p>
-      <p>The price: it has fewer apps than Docker, about 500, and it wants a computer of its own.</p>
+      <p>The price: it has fewer apps than Docker, about 700, and it wants a computer of its own.</p>
     </div></section>
 
     <section class="step" id="web"><noscript><img src="assets/still/step-20.webp" width="868" height="712" alt=""></noscript><div class="card">
       <h2>Now picture a whole street</h2>
-      <p>Remember the web from the start? Here every home has its own small server. They talk to each other, and no big company has to sit in the middle.</p>
+      <p>Remember the web from the start? Here every home has its own small server. They talk to each other, and no big company has to keep your things.</p>
       <p>The internet was built this way: many separate networks, joined together. You can bring a corner of it back.</p>
       <a class="go" href="#start">Set up the basics</a>
     </div></section>
   </div>
 </div>
-
-<section id="start" class="band">
-  <h2>Stick to the basics</h2>
-  <p>This is the first step of the climb. It gives you a small server that works inside your home, and you can stop there. Never used Linux? <a href="../linux-free-software/">Try the first guide</a> before this one.</p>
-  <ol class="calmly">
-    <li><b>Find a spare computer</b><p>An old Windows laptop or desktop that nobody needs. <a href="https://yunohost.org/">YunoHost</a> asks for at least 512 MB of memory and a 16 GB disk. Bigger apps need more. <strong>Everything on it will be erased.</strong></p></li>
-    <li><b>Put YunoHost on it</b><p>YunoHost is a free system made for home servers. Download it on another computer. Copying the file to a USB stick isn't enough, so use the free app <a href="https://etcher.balena.io/">Etcher</a>, <a href="../linux-free-software/#start">as in the Linux guide</a>. It erases the stick. Then join the old computer to your router with a cable, and start it from that stick. The guide below shows how.</p></li>
-    <li><b>Give it a name</b><p>On another computer at home, open your browser and type <strong>https://yunohost.local</strong> where the website address goes. Your browser may warn you, because this server has no ID card yet. That is expected here. If the page doesn't open, the guide below shows another way. Then answer the questions. A name such as anna.nohost.me is free.</p></li>
-    <li><b>Add one app</b><p>Only one, and a small one, such as notes or a calendar. Use it at home for a few weeks before you add the next.</p></li>
-    <li><b>Make a backup</b><p>A backup is a second copy, on another disk. Then try to get a file back from it, so you know that it works.</p></li>
-  </ol>
-  <p class="alarm"><b>If you host it, you look after it.</b> Make backups and install updates. Use it only at home until you know how to protect it. Nobody else can bring your photos back.</p>
-  <p><a class="go" href="https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer">YunoHost's install guide</a></p>
-  <p class="aside">Not sure how much memory it has? In Windows, open Settings, System, About, and look for “Installed RAM”. 1 GB is 1024 MB.</p>
-</section>
 
 <section id="run" class="band">
   <h2>What could you run?</h2>
@@ -509,25 +514,41 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
       <li><canvas data-sign="film" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://jellyfin.org/">Jellyfin</a></b> Plays your own films and music on your TV, like a private Netflix.</p></li>
     </ul></div>
     <div><h3>For the house</h3><ul>
-      <li><canvas data-sign="house" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://www.home-assistant.io/">Home Assistant</a></b> Controls smart lights and heating without a company in between.</p></li>
+      <li><canvas data-sign="house" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://www.home-assistant.io/">Home Assistant</a></b> Controls smart lights and heating from your own home. Some brands still need their own company's computers.</p></li>
       <li><canvas data-sign="shield" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://pi-hole.net/">Pi-hole</a></b> Blocks many ads for every device in the house.</p></li>
       <li><canvas data-sign="stars" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://sonarr.tv/">Sonarr</a>, <a href="https://radarr.video/">Radarr</a></b> Find and sort TV shows and films for a home library. People call this family “the arr stack”.</p></li>
     </ul></div>
     <div><h3>With other people</h3><ul>
       <li><canvas data-sign="fedi" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="../fediverse/">The Fediverse</a></b> Social media made of many small servers that talk to each other. <a href="https://joinmastodon.org/">Mastodon</a> is one part of it, a bit like X.</p></li>
       <li><canvas data-sign="chat" width="20" height="18" aria-hidden="true"></canvas><p><b><a href="https://matrix.org/">Matrix</a></b> Chat that works the same way, so no single company owns your messages.</p></li>
-      <li><canvas data-sign="swarm" width="20" height="18" aria-hidden="true"></canvas><p><b>Torrent</b> A way to share big files. Everyone who has the file passes on pieces of it. Many versions of Linux can be downloaded this way.</p></li>
+      <li><canvas data-sign="swarm" width="20" height="18" aria-hidden="true"></canvas><p><b>Torrent</b> A way to share big files. While you download it, you also pass on pieces to others. Many versions of Linux can be downloaded this way.</p></li>
     </ul></div>
   </div>
   <p class="note">Torrent, Sonarr and Radarr are legal tools. Copying films you have no right to is not legal.</p>
 </section>
 
+<section id="start" class="band">
+  <h2>Stick to the basics</h2>
+  <p>This is the first step of the climb. It gives you a small server that works inside your home, and you can stop there. Never used Linux? <a href="../linux-free-software/">Try the first guide</a> before this one.</p>
+  <ol class="walk">
+    <li><img src="assets/steps/spare.webp" width="428" height="332" loading="lazy" alt="Anna's old laptop on a shelf at home, with a penguin beside it"><div><h3>Find a spare computer</h3><p>An old Windows laptop or desktop that nobody needs. <a href="https://yunohost.org/">YunoHost</a> asks for at least 512 MB of memory and a 16 GB disk. Bigger apps need more. <strong>Everything on it will be erased.</strong></p></div></li>
+    <li><img src="../linux-free-software/assets/still/usb.webp" width="160" height="124" loading="lazy" alt="A USB stick plugging into a computer"><div><h3>Put YunoHost on it</h3><p>YunoHost is a free system made for home servers. Download it on another computer. Copying the file to a USB stick isn't enough, so use the free app <a href="https://etcher.balena.io/">Etcher</a>, <a href="../linux-free-software/#start">as in the Linux guide</a>. It erases the stick. Then join the old computer to your router with a cable, and start it from that stick. The guide below shows how.</p></div></li>
+    <li><img src="assets/steps/name.webp" width="460" height="357" loading="lazy" alt="The phone book. The line for anna.example is marked"><div><h3>Give it a name</h3><p>On another computer at home, open your browser and type <strong>https://yunohost.local</strong> where the website address goes. Your browser may warn you, because this server made its own ID card, and nobody has checked it yet. That is expected here, but not on other websites. If the page doesn't open, the guide below shows another way. Then answer the questions. A name that ends in nohost.me costs nothing.</p></div></li>
+    <li><img src="assets/steps/app.webp" width="400" height="310" loading="lazy" alt="The penguin stands on the first step, called basics"><div><h3>Add one app</h3><p>Only one, and a small one, such as notes or a calendar. Use it at home for a few weeks before you add the next.</p></div></li>
+    <li><img src="../linux-free-software/assets/still/backup.webp" width="160" height="124" loading="lazy" alt="Photos and documents go from a computer to an external drive"><div><h3>Make a backup</h3><p>A backup is a second copy, on another disk. Then try to get a file back from it, so you know that it works.</p></div></li>
+  </ol>
+  <p class="alarm"><b>If you host it, you look after it.</b> Make backups and install updates. Use it only at home until you know how to protect it. Nobody else can bring your photos back.</p>
+  <p><a class="go" href="https://doc.yunohost.org/en/admin/get_started/install_on/regular_computer">YunoHost's install guide</a></p>
+  <p class="aside">Not sure how much memory it has? In Windows, open Settings, System, About, and look for “Installed RAM”. 1 GB is 1024 MB.</p>
+</section>
+
 <section id="names" class="band">
   <h2>The names, sorted</h2>
   <p>You need none of this to start. Come back when you meet one of these names. Many work together: you can use <a href="https://dockge.kuma.pet/">Dockge</a> to control <a href="https://www.docker.com/">Docker</a>, for example.</p>
+  <details class="fold"><summary>Show me the names</summary>
   <div class="sorted">
     <section class="k0"><h3>How an app is packed</h3><dl>
-      <dt>Docker</dt><dd>The best-known box, or container. It holds one app and the helper programs it needs.</dd>
+      <dt>Docker</dt><dd>The best-known maker of boxes, or containers. A box holds a program and the helpers it needs. Some apps use several boxes.</dd>
       <dt><a href="https://podman.io/">Podman</a></dt><dd>Makes the same kind of box as Docker. Another team makes it, and it works a little differently inside.</dd>
       <dt><a href="https://linuxcontainers.org/lxc/">LXC</a></dt><dd>A flat: a bigger box that holds a whole small Linux.</dd>
       <dt>Jails</dt><dd>The flats of <a href="https://www.freebsd.org/">FreeBSD</a>. FreeBSD is another free system, a cousin of Linux.</dd>
@@ -540,34 +561,44 @@ html:not(.js) .card :is([data-bad],[data-room],[data-way],[data-pack])[hidden]{d
     </dl></section>
     <section class="k2"><h3>All in one</h3><dl>
       <dt><a href="https://yunohost.org/">YunoHost</a></dt><dd>A whole system with an app shop, one password for most apps, backups, a receptionist and certificates. Mostly without Docker.</dd>
-      <dt><a href="https://casaos.zimaspace.com/">CasaOS</a></dt><dd>A friendly home screen and app shop on top of Docker. In December 2026 its newest release was two years old.</dd>
+      <dt><a href="https://casaos.zimaspace.com/">CasaOS</a></dt><dd>A friendly home screen and app shop on top of Docker. In December 2026 its newest finished release was two years old.</dd>
       <dt><a href="https://runtipi.io/">Runtipi</a></dt><dd>An app shop on top of Docker, run by volunteers.</dd>
-      <dt><a href="https://cosmos-cloud.io/">Cosmos</a>, <a href="https://umbrel.com/">Umbrel</a></dt><dd>The same idea. Cosmos puts more weight on security and has its own receptionist.</dd>
+      <dt><a href="https://cosmos-cloud.io/">Cosmos</a></dt><dd>The same idea, with more weight on security and its own receptionist.</dd>
+      <dt><a href="https://umbrel.com/">Umbrel</a></dt><dd>A whole system with an app shop. It takes over the computer and erases the disk you choose.</dd>
     </dl></section>
   </div>
+  </details>
   <h3 class="sub">Good to know</h3>
   <div class="qa">
-    <details><summary>Is Docker slow?</summary><p>No. Tests by IBM found that a box costs very little speed. The cost is in the extra kitchens. They take space on the disk, and memory when several run at once.</p></details>
+    <details><summary>Is Docker slow?</summary><p>Usually not. Tests by IBM in 2014 found almost no loss for the processor and memory. Heavy use of the disk or network can cost more. The bigger cost is in the extra kitchens. They take space on the disk, and memory when several run at once.</p></details>
     <details><summary>I set up port forwarding, but no call gets through. Why?</summary><p>Some internet companies give many homes one shared number, or block some extensions. Then port forwarding can't work. Some private lines, such as the VPN service <a href="https://tailscale.com/">Tailscale</a>, usually still do.</p></details>
-    <details><summary>Do I have to pay for a name?</summary><p>No. <a href="https://yunohost.org/">YunoHost</a> can give you a free one, such as anna.nohost.me. You can also rent one of your own, such as a .com name.</p></details>
+    <details><summary>Do I have to pay for a name?</summary><p>No. <a href="https://yunohost.org/">YunoHost</a> can give you a free one that ends in nohost.me. You can also rent one of your own, such as a .com name.</p></details>
     <details><summary>Can I host my own e-mail?</summary><p>You can, and <a href="https://yunohost.org/">YunoHost</a> includes it. But it is the hardest one. Many internet companies block the extension that mail uses. Leave it for last.</p></details>
-    <details><summary>What if the power goes out?</summary><p>Then your server is off too, like everything else. A laptop has a small advantage: its battery, if it still works.</p></details>
+    <details><summary>What if the power goes out?</summary><p>Then your server is off too, like everything else. A laptop can run on its battery for a while and then shut down safely. But without the router, nobody can reach it.</p></details>
     <details><summary>Must the server be at home?</summary><p>No. You can rent one in a company's building, called a VPS. You decide what runs on it, but it is somebody else's computer again.</p></details>
   </div>
 </section>
 
 <section id="help" class="band">
-  <h2>Keep going</h2>
+  <h2>Your next step</h2>
   <p class="learned"><b>You can now explain</b> what the cloud is, how a website finds its way to you, and what a server does.</p>
+  <div class="next">
+    <img src="assets/still/step-20.webp" width="868" height="712" loading="lazy" alt="A street where every home has its own small server, joined by lines through the air">
+    <div><h3>Today: play with a server that isn't yours</h3>
+      <p><a href="https://yunohost.org/">YunoHost</a> has a demo that runs in your browser. Open a few apps and press some buttons. You can't break anything at home.</p>
+      <a class="go" href="https://doc.yunohost.org/try">Try the demo</a>
+      <p><b>Liked it?</b> Look for an old laptop, and go back to <a href="#start">the five steps</a>.</p></div>
+  </div>
+  <h3 class="sub">Good places to get help</h3>
   <ul class="links">
-    <li><a href="https://yunohost.org/">YunoHost</a><p>The gentle start. You can try a demo before you install anything.</p></li>
+    <li><a href="https://forum.yunohost.org/">YunoHost's forum</a><p>Stuck? Ask here. Say what you tried and copy the exact message.</p></li>
     <li><a href="https://apps.yunohost.org/">YunoHost's app shop</a><p>Everything it can install for you.</p></li>
     <li><a href="https://awesome-selfhosted.net/">awesome-selfhosted</a><p>A long list of apps for your own server, sorted by job. It is written for people with some experience.</p></li>
     <li><a href="https://openalternative.co/">OpenAlternative</a><p>Type the name of an online service and see what could replace it.</p></li>
     <li><a href="https://awesomeopensource.com/">Awesome Open Source</a><p>A huge list of free projects by topic. Made for tinkerers and programmers.</p></li>
-    <li><a href="../privacy-internet/">Privacy and the internet</a><p>The next guide. How websites follow you, and how to get some privacy back.</p></li>
-    <li><a href="../linux-free-software/">Linux and Free Software</a><p>The first guide. How to try Linux, and why free software matters.</p></li>
   </ul>
+  <a class="onward" href="../privacy-internet/"><i><img src="../assets/privacy-internet.webp" alt="" width="3840" height="150" loading="lazy"></i><span><b>Next guide: the internet is a glass house</b>How websites follow you, and how to hang some curtains.</span></a>
+  <p class="learned"><a href="../">See all four guides</a></p>
 </section>
 </main>
 
